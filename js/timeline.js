@@ -5,7 +5,7 @@ import { nodeLabelTexture, progressRingMaterial, hintTexture } from './ui.js';
 import { damp, lerp, ease, seg } from './util.js';
 import { registerGlow, theme } from './themes.js';
 
-export const ARC = { r: 1.42, y: 0.98, span: THREE.MathUtils.degToRad(58) };
+export const ARC = { r: 1.55, y: 0.98, span: THREE.MathUtils.degToRad(58) };
 const EYE = new THREE.Vector3(0, 1.6, 0);
 
 export function arcPoint(f, target = new THREE.Vector3()) {
@@ -19,19 +19,86 @@ class ArcCurve extends THREE.Curve {
   }
 }
 
-const discGeo = new THREE.CircleGeometry(0.072, 56);
-const ringGeo = new THREE.RingGeometry(0.075, 0.0815, 72);
-const dwellGeo = new THREE.RingGeometry(0.089, 0.096, 72);
-const glowGeo = new THREE.PlaneGeometry(0.42, 0.42);
-const labelGeo = new THREE.PlaneGeometry(0.36, 0.36 * (220 / 768));
-const hitGeo = new THREE.PlaneGeometry(0.34, 0.34);
+function normUv(geo) {
+  geo.computeBoundingBox();
+  const b = geo.boundingBox;
+  const uv = geo.attributes.uv;
+  const pos = geo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - b.min.x) / (b.max.x - b.min.x), (pos.getY(i) - b.min.y) / (b.max.y - b.min.y));
+  return geo;
+}
+function cardPath(w, h, c, path = new THREE.Shape()) {
+  path.moveTo(-w / 2 + c, h / 2);
+  path.lineTo(w / 2, h / 2);
+  path.lineTo(w / 2, -h / 2 + c);
+  path.lineTo(w / 2 - c, -h / 2);
+  path.lineTo(-w / 2, -h / 2);
+  path.lineTo(-w / 2, h / 2 - c);
+  path.closePath();
+  return path;
+}
+function hexPath(r, path = new THREE.Shape()) {
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    i ? path.lineTo(Math.sin(a) * r, Math.cos(a) * r) : path.moveTo(Math.sin(a) * r, Math.cos(a) * r);
+  }
+  path.closePath();
+  return path;
+}
+function frame(outer, inner) {
+  const s = outer;
+  const h = new THREE.Path();
+  inner(h);
+  s.holes.push(h);
+  return normUv(new THREE.ShapeGeometry(s, 4));
+}
+
+const CW = 0.3;
+const CH = 0.19;
+export const TL_STYLES = {
+  ring: {
+    name: 'Ring',
+    aspect: 1,
+    disc: () => new THREE.CircleGeometry(0.088, 56),
+    ring: () => new THREE.RingGeometry(0.091, 0.1, 72),
+    dwell: () => new THREE.RingGeometry(0.108, 0.117, 72),
+    labelY: 0.2,
+    glow: 0.5,
+  },
+  cards: {
+    name: 'Cards',
+    aspect: CW / CH,
+    disc: () => normUv(new THREE.ShapeGeometry(cardPath(CW, CH, 0.04), 4)),
+    ring: () => frame(cardPath(CW + 0.018, CH + 0.018, 0.046), (p) => cardPath(CW, CH, 0.04, p)),
+    dwell: () => frame(cardPath(CW + 0.05, CH + 0.05, 0.058), (p) => cardPath(CW + 0.032, CH + 0.032, 0.052, p)),
+    labelY: 0.19,
+    glow: 0.62,
+  },
+  hex: {
+    name: 'Hex',
+    aspect: 1,
+    disc: () => normUv(new THREE.ShapeGeometry(hexPath(0.1), 1)),
+    ring: () => frame(hexPath(0.112), (p) => hexPath(0.1, p)),
+    dwell: () => frame(hexPath(0.13), (p) => hexPath(0.12, p)),
+    labelY: 0.215,
+    glow: 0.55,
+  },
+};
+const labelGeo = new THREE.PlaneGeometry(0.52, 0.52 * (220 / 768));
+const hitGeo = new THREE.PlaneGeometry(0.42, 0.4);
 
 const white = new THREE.Color(0xdfeaf6);
 const navy = new THREE.Color(0x0f2c52);
 let ringBase = white;
 const orange = new THREE.Color(0xff6a00);
 
-export function createTimeline(events, thumbs) {
+export function createTimeline(events, thumbs, styleId = 'ring') {
+  const ST = TL_STYLES[styleId] || TL_STYLES.ring;
+  const discGeo = ST.disc();
+  const ringGeo = ST.ring();
+  const dwellGeo = ST.dwell();
+  const glowGeo = new THREE.PlaneGeometry(ST.glow, ST.glow);
+  ARC.span = THREE.MathUtils.degToRad(Math.min(90, 58 + Math.max(0, events.length - 4) * 8));
   const group = new THREE.Group();
   const curve = new ArcCurve();
   const track = createTrack(curve);
@@ -73,7 +140,7 @@ export function createTimeline(events, thumbs) {
     const tex = thumbs[i];
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     const img = tex.image;
-    const aspect = img.width / img.height;
+    const aspect = img.width / img.height / ST.aspect;
     if (aspect > 1) {
       tex.repeat.set(1 / aspect, 1);
       tex.offset.set((1 - 1 / aspect) / 2, 0);
@@ -92,11 +159,11 @@ export function createTimeline(events, thumbs) {
       labelGeo,
       new THREE.MeshBasicMaterial({ map: nodeLabelTexture(ev.kicker, ev.title), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
     );
-    label.position.y = 0.152;
+    label.position.y = ST.labelY;
     g.add(label);
 
     const hit = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.y = 0.06;
+    hit.position.y = 0.07;
     g.add(hit);
 
     group.add(g);
@@ -109,7 +176,7 @@ export function createTimeline(events, thumbs) {
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
   );
   arcPoint(0.5, hint.position);
-  hint.position.y -= 0.105;
+  hint.position.y -= 0.14;
   hint.lookAt(EYE);
   group.add(hint);
   let hintTarget = 0;
@@ -184,7 +251,7 @@ export function createTimeline(events, thumbs) {
         nd.ring.material.color.copy(ringBase).lerp(orange, Math.max(nd.hover, nd.act));
         nd.glow.material.opacity = nd.pop * (0.12 + 0.55 * nd.hover + 0.4 * nd.act);
         nd.label.material.opacity = nd.labelPop * (0.72 + 0.28 * Math.max(nd.hover, nd.act));
-        nd.label.position.y = 0.152 + 0.014 * nd.hover;
+        nd.label.position.y = ST.labelY + 0.014 * nd.hover;
         nd.label.visible = nd.labelPop > 0.001;
       }
     },

@@ -13,6 +13,9 @@ import { Gallery } from './gallery.js';
 import { Input } from './input.js';
 import { loadFonts, TextureQueue, glowTexture } from './textures.js';
 import { Tweens, ease, seg, lerp, damp, angleDelta } from './util.js';
+import { createAmpyStory } from './ampy-story.js';
+import { progressRingMaterial } from './ui.js';
+import { canvasTexture } from './textures.js';
 
 const ui = {
   loader: document.getElementById('loader'),
@@ -22,6 +25,7 @@ const ui = {
   replay: document.getElementById('btn-replay'),
   gaze: document.getElementById('btn-gaze'),
   chrome: document.getElementById('chrome'),
+  restart: document.getElementById('btn-restart'),
 };
 const progress = (f) => (ui.bar.style.transform = `scaleX(${f})`);
 
@@ -39,6 +43,8 @@ document.getElementById('stage').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x02060d);
+const skyColor = new THREE.Color(0x02060d);
+const BLACK = new THREE.Color(0x000000);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 220);
 camera.position.set(0, 1.6, 0);
 scene.add(camera);
@@ -87,10 +93,8 @@ const BASE_T = {
   end: 11.4,
 };
 
-const params = new URLSearchParams(location.search);
-const pick = (list, id) => list.find((x) => x.id === id) || list[0];
-let variant = pick(VARIANTS, params.get('logo') || localStorage.getItem('booth.logo') || 'earthBecome');
-let themeId = pick(THEMES, params.get('theme') || localStorage.getItem('booth.theme')).id;
+const variant = VARIANTS[0];
+const themeId = 'night';
 const SHIFTED = ['zipOut', 'dive', 'move', 'arc', 'swooshBack', 'hint'];
 function makeT(v) {
   const o = { ...BASE_T, ...(v.T || {}) };
@@ -99,11 +103,11 @@ function makeT(v) {
   o.end += sh;
   return o;
 }
-let T = makeT(variant);
+const T = makeT(variant);
 let extras;
 let introEndTime = 0;
 
-let logo, timeline, gallery, trailA, trailB, trailZ;
+let logo, timeline, gallery, trailA, trailB, trailZ, story;
 let curveA, curveB, curveZ;
 const comet = new THREE.Group();
 const cometGlow = new THREE.Sprite(registerGlow(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff7a1a, transparent: true, depthWrite: false, toneMapped: false })));
@@ -115,6 +119,7 @@ comet.renderOrder = 6;
 
 let introT = 0;
 let introPlaying = false;
+let waiting = false;
 let followYaw = 0;
 let lastActivity = performance.now();
 const tmpV = new THREE.Vector3();
@@ -214,6 +219,10 @@ function applyIntro(t) {
   logo.resetPieces();
   hideExtras(extras, logo);
   const r = variant.apply(t, { logo, extras, time, comet }) || {};
+  scene.background.copy(skyColor).lerp(BLACK, r.black || 0);
+  if (r.noComet) comet.visible = false;
+  if (r.noTrails) trailA.visible = trailZ.visible = false;
+  story.apply(t, variant.id === 'ampy');
   if (r.env !== undefined) env.setFade(r.env);
   if (r.pulseOff) env.setPulse(-0.5);
   env.setFloor(r.floor === undefined ? true : r.floor);
@@ -228,7 +237,8 @@ function applyIntro(t) {
     if (r.rootRotY !== undefined) logo.root.rotation.y = r.rootRotY;
   }
 
-  if (t < T.zipIn[0]) logo.hideAll();
+  if (r.ownReveal) {}
+  else if (t < T.zipIn[0]) logo.hideAll();
   else if (t <= T.zipIn[1]) logo.setReveal(sZ, 'in');
   else if (t < T.zipOut[0]) logo.revealAll();
   else if (t <= T.zipOut[1]) logo.setReveal(sZo, 'out');
@@ -237,7 +247,7 @@ function applyIntro(t) {
   else logo.revealAll();
 
   const swooshOn = (t >= T.zipIn[0] && t < T.zipOut[1]) || t >= T.swooshBack[0];
-  logo.swooshGlow.material.opacity = swooshOn ? 0.35 * (t >= T.swooshBack[0] ? seg(t, ...T.swooshBack) : seg(t, T.zipIn[1] - 0.2, T.zipIn[1] + 0.4) * (1 - seg(t, ...T.zipOut))) : 0;
+  logo.swooshGlow.material.opacity = swooshOn ? 0.35 * (r.glowMul ?? 1) * (t >= T.swooshBack[0] ? seg(t, ...T.swooshBack) : seg(t, T.zipIn[1] - 0.2, T.zipIn[1] + 0.4) * (1 - seg(t, ...T.zipOut))) : 0;
   logo.halo.material.opacity = 0.55 * ease.outCubic(seg(t, 3.0, 4.6)) * lerp(1, 0.6, m) * (r.haloMul === undefined ? 1 : r.haloMul);
 
   const sw = seg(t, ...T.sweep);
@@ -248,6 +258,8 @@ function applyIntro(t) {
 }
 
 function startIntro() {
+  waiting = false;
+  startGate.visible = false;
   gallery.clearImmediate();
   timeline.setActive(null);
   tweens.clear();
@@ -257,59 +269,106 @@ function startIntro() {
   input.locked = true;
   timeline.group.rotation.y = 0;
   followYaw = 0;
+  story.reset(variant.id === 'ampy');
   applyIntro(0);
 }
 
+const startGate = new THREE.Group();
+startGate.visible = false;
+scene.add(startGate);
+const gateLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42 / 3.27), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+{
+  const img = new Image();
+  img.src = 'assets/logo/logo-white.svg';
+  img.decode().then(() => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = Math.round((1024 * img.naturalHeight) / img.naturalWidth);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    gateLogo.material.map = t;
+    gateLogo.geometry = new THREE.PlaneGeometry(0.42, (0.42 * c.height) / c.width);
+    gateLogo.material.needsUpdate = true;
+  });
+}
+const gateBase = new THREE.Mesh(new THREE.RingGeometry(0.255, 0.262, 96), new THREE.MeshBasicMaterial({ color: 0x6f8fb3, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false }));
+const gateRing = new THREE.Mesh(new THREE.RingGeometry(0.25, 0.268, 96), progressRingMaterial(0xff7a1a));
+gateRing.position.z = gateBase.position.z = -0.002;
+const gateHint = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.62, 0.62 * (90 / 1024)),
+  new THREE.MeshBasicMaterial({
+    map: canvasTexture(1024, 90, (g, w, h) => {
+      g.font = '600 34px Montserrat';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(214,230,246,0.85)';
+      g.fillText('LOOK AT THE LOGO TO START', w / 2, h / 2);
+    }),
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  })
+);
+gateHint.position.y = -0.36;
+const gateHit = new THREE.Mesh(new THREE.CircleGeometry(0.27, 48), new THREE.MeshBasicMaterial({ visible: false }));
+startGate.add(gateBase, gateRing, gateLogo, gateHint, gateHit);
+const gateTmp = new THREE.Vector3();
+input.add(gateHit, {
+  always: true,
+  gazeOnly: true,
+  dwell: 1.8,
+  onProgress: (p) => (gateRing.material.uniforms.uProgress.value = p),
+  onSelect: () => {
+    if (!waiting) return;
+    waiting = false;
+    startGate.visible = false;
+    startIntro();
+  },
+});
+
+function restart() {
+  if (renderer.xr.isPresenting) waitForGaze();
+  else startIntro();
+}
+
+function waitForGaze() {
+  startIntro();
+  waiting = true;
+  camera.getWorldPosition(gateTmp);
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  dir.y = 0;
+  dir.normalize();
+  startGate.position.copy(gateTmp).addScaledVector(dir, 1.8);
+  startGate.lookAt(gateTmp);
+  startGate.visible = true;
+}
+
 function finishIntro() {
+  const stoppedAt = introT;
   introT = T.end;
   applyIntro(T.end);
   introPlaying = false;
   input.locked = false;
   comet.visible = false;
   introEndTime = time;
-}
-
-function setVariant(id) {
-  variant = pick(VARIANTS, id);
-  localStorage.setItem('booth.logo', variant.id);
-  T = makeT(variant);
-  buildCurves();
-  renderLab();
-  startIntro();
+  story.finish(stoppedAt);
 }
 
 function applyTheme(id) {
-  themeId = pick(THEMES, id).id;
-  localStorage.setItem('booth.theme', themeId);
-  const t = setTheme(themeId);
+  const t = setTheme(id);
   env.setTheme(t);
   logo.setTheme(t);
   hemi.intensity = t.lights.hemi;
   key.intensity = t.lights.key;
   rim.intensity = t.lights.rim;
   scene.environmentIntensity = t.lights.env;
-  scene.background.set(t.sky.zenith);
+  skyColor.set(t.sky.zenith);
+  scene.background.copy(skyColor);
   timeline.refreshTheme();
-  document.body.dataset.theme = themeId;
-  renderLab();
-}
-
-function renderLab() {
-  const lab = document.getElementById('lab');
-  if (!lab) return;
-  const btn = (item, on, key, fn) => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (on ? ' on' : '');
-    b.innerHTML = `<span class="k">${key}</span>${item.name}`;
-    if (item.blurb) b.title = item.blurb;
-    b.addEventListener('click', fn);
-    return b;
-  };
-  const logoRow = lab.querySelector('[data-row="logo"]');
-  const themeRow = lab.querySelector('[data-row="theme"]');
-  logoRow.replaceChildren(...VARIANTS.map((v, i) => btn(v, v === variant, (i + 1) % 10, () => setVariant(v.id))));
-  themeRow.replaceChildren(...THEMES.map((f) => btn(f, f.id === themeId, 'T', () => applyTheme(f.id))));
-  lab.querySelector('.blurb').textContent = variant.blurb;
+  document.body.dataset.theme = id;
 }
 
 function recenter() {
@@ -332,12 +391,32 @@ function selectEvent(ev) {
   if (gallery.currentId === ev.id) {
     gallery.closeNow(from);
     timeline.setActive(null);
+    story.event(null);
     return;
   }
   gallery.open(ev, from);
   timeline.setActive(ev.id);
+  story.event(ev);
 }
 
+let tlThumbs;
+const tlStyle = 'cards';
+function buildTimeline() {
+  if (timeline) {
+    world.remove(timeline.group);
+    for (const nd of timeline.nodes) input.remove(nd.hit);
+  }
+  timeline = createTimeline(EVENTS, tlThumbs, tlStyle);
+  world.add(timeline.group);
+  timeline.nodes.forEach((nd) => {
+    input.add(nd.hit, {
+      dwell: 1.25,
+      onHover: (h) => (nd.hovered = h),
+      onProgress: (p) => (nd.dwell.material.uniforms.uProgress.value = p),
+      onSelect: () => selectEvent(nd.ev),
+    });
+  });
+}
 function cameraYawLocal() {
   const dir = new THREE.Vector3();
   camera.getWorldDirection(dir);
@@ -365,16 +444,8 @@ async function boot() {
   );
   progress(0.7);
 
-  timeline = createTimeline(EVENTS, thumbs);
-  world.add(timeline.group);
-  timeline.nodes.forEach((nd) => {
-    input.add(nd.hit, {
-      dwell: 1.25,
-      onHover: (h) => (nd.hovered = h),
-      onProgress: (p) => (nd.dwell.material.uniforms.uProgress.value = p),
-      onSelect: () => selectEvent(nd.ev),
-    });
-  });
+  tlThumbs = thumbs;
+  buildTimeline();
   input.add(logo.hit, { dwell: 2.2, onSelect: () => startIntro() });
 
   extras = await createVariantExtras(logo);
@@ -386,8 +457,9 @@ async function boot() {
   applyTheme(themeId);
   gallery = new Gallery({ parent: world, tweens, input, queue, camera });
   world.add(comet);
+  story = await createAmpyStory({ scene, world, camera, input, onRestart: () => restart() });
   buildCurves();
-  input.onLockedSelect = () => introT > 0.8 && finishIntro();
+  input.onLockedSelect = () => !waiting && introT > 0.8 && finishIntro();
   input.onActivity = () => (lastActivity = performance.now());
 
   mark('built');
@@ -418,12 +490,28 @@ window.__booth = {
   play() {
     frozen = false;
   },
+  waitForGaze() {
+    waitForGaze();
+  },
+  get waiting() {
+    return waiting;
+  },
   look(yaw, pitch = DESK_PITCH) {
     input.yawT = input.yaw = yaw;
     input.pitchT = input.pitch = pitch;
   },
   open(i) {
     selectEvent(EVENTS[i]);
+  },
+  get story() {
+    return story;
+  },
+  get gallery() {
+    return gallery;
+  },
+  finish() {
+    frozen = false;
+    finishIntro();
   },
   state() {
     return { open: gallery.currentId, gazeT: input.gaze.t, gazeOn: !!input.gaze.handler, consumed: input.gaze.consumed, locked: input.locked, intro: introPlaying };
@@ -443,14 +531,17 @@ renderer.setAnimationLoop(() => {
   prev = now;
   time += dt;
   queue.update();
-  if (!logo || !timeline || !gallery) {
+  if (!logo || !timeline || !gallery || !story) {
     renderer.render(scene, camera);
     return;
   }
   const xr = renderer.xr.isPresenting;
 
   if (introPlaying) {
-    if (!frozen) {
+    if (waiting) {
+      const k = 1 + 0.04 * Math.sin(time * 2.4);
+      gateLogo.scale.setScalar(k);
+    } else if (!frozen) {
       introT += dt;
       if (introT >= T.end) finishIntro();
       else applyIntro(introT);
@@ -478,6 +569,7 @@ renderer.setAnimationLoop(() => {
   input.update(dt, xr);
   timeline.update(dt, time);
   if (gallery) gallery.update(dt);
+  story.update(dt, { follow: introPlaying ? 0 : followYaw, camYaw: cameraYawLocal(), xr, intro: introPlaying, idle: (now - lastActivity) / 1000, open: !!gallery.currentId });
   renderer.render(scene, camera);
 });
 
@@ -488,21 +580,19 @@ window.addEventListener('resize', () => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'r' || e.key === 'R') startIntro();
-  if (e.key === ' ' && introPlaying) finishIntro();
+  if (e.key === 'r' || e.key === 'R') restart();
+  if (e.key === ' ' && introPlaying && !waiting) finishIntro();
   if (e.key === 'g' || e.key === 'G') toggleGaze();
-  if (e.key >= '0' && e.key <= '9') {
-    const v = VARIANTS[e.key === '0' ? 9 : Number(e.key) - 1];
-    if (v) setVariant(v.id);
-  }
-  if (e.key === 't' || e.key === 'T') applyTheme(THEMES[(THEMES.findIndex((f) => f.id === themeId) + 1) % THEMES.length].id);
 });
 
 function toggleGaze() {
   input.gazeDesktop = !input.gazeDesktop;
   ui.gaze.classList.toggle('on', input.gazeDesktop);
 }
-ui.replay.addEventListener('click', () => startIntro());
+for (const b of [ui.replay, ui.restart]) b.addEventListener('click', () => {
+  b.blur();
+  startIntro();
+});
 ui.gaze.addEventListener('click', () => toggleGaze());
 
 async function setupVR() {
@@ -522,7 +612,7 @@ async function setupVR() {
       if (session.visibilityState === 'hidden') hidden = true;
       else if (session.visibilityState === 'visible' && hidden) {
         hidden = false;
-        setTimeout(startIntro, 300);
+        setTimeout(waitForGaze, 300);
       }
     });
     session.addEventListener('end', () => {
@@ -544,7 +634,7 @@ async function setupVR() {
     timeline.setHintText(true);
     env.setPixelScale(2.2);
     FX.pix = 2.2;
-    setTimeout(startIntro, 400);
+    setTimeout(waitForGaze, 400);
   });
 }
 

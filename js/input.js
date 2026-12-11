@@ -107,8 +107,8 @@ export class Input {
     });
     ctrl.addEventListener('select', () => {
       this.activity();
+      if (c.hit) return this.fire(c.hit);
       if (this.locked) return this.onLockedSelect && this.onLockedSelect();
-      if (c.hit) this.fire(c.hit);
       else if (c.source && c.source.targetRayMode === 'gaze' && this.gaze.handler) this.fire(this.gaze.handler);
     });
     return c;
@@ -145,8 +145,8 @@ export class Input {
       el.releasePointerCapture(e.pointerId);
       if (!wasClick) return;
       this.activity();
+      if (this.mouseHit) return this.fire(this.mouseHit);
       if (this.locked) return this.onLockedSelect && this.onLockedSelect();
-      if (this.mouseHit) this.fire(this.mouseHit);
     });
     window.addEventListener('keydown', (e) => {
       const k = e.key;
@@ -165,13 +165,13 @@ export class Input {
     if (handler && handler.enabled && handler.onSelect) handler.onSelect();
   }
 
-  cast(origin, dir) {
+  cast(origin, dir, onlyAlways = false, noGazeOnly = false) {
     this.raycaster.set(origin, dir);
     this.raycaster.far = 40;
     const hits = this.raycaster.intersectObjects(this.targets, false);
     for (const h of hits) {
       const hd = h.object.userData.handler;
-      if (hd && hd.enabled && isShown(h.object)) return { handler: hd, distance: h.distance, point: h.point };
+      if (hd && hd.enabled && (!onlyAlways || hd.always) && !(noGazeOnly && hd.gazeOnly) && isShown(h.object)) return { handler: hd, distance: h.distance, point: h.point };
     }
     return null;
   }
@@ -187,9 +187,9 @@ export class Input {
       cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
       cam.updateMatrixWorld();
       this.mouseHit = null;
-      if (this.mouseInside && !this.drag.moved && !this.locked && !this.gazeDesktop) {
+      if (this.mouseInside && !this.drag.moved && !this.gazeDesktop) {
         this.raycaster.setFromCamera(this.mouse, cam);
-        const hit = this.cast(this.raycaster.ray.origin.clone(), this.raycaster.ray.direction.clone());
+        const hit = this.cast(this.raycaster.ray.origin.clone(), this.raycaster.ray.direction.clone(), this.locked, true);
         if (hit) {
           this.mouseHit = hit.handler;
           hovered.add(hit.handler);
@@ -200,7 +200,7 @@ export class Input {
     } else {
       for (const c of this.controllers) {
         c.hit = null;
-        if (!c.ctrl.visible || this.locked) {
+        if (!c.ctrl.visible) {
           c.tip.visible = false;
           c.beam.scale.z = 0.6;
           continue;
@@ -208,7 +208,7 @@ export class Input {
         this._m.identity().extractRotation(c.ctrl.matrixWorld);
         this._o.setFromMatrixPosition(c.ctrl.matrixWorld);
         this._d.set(0, 0, -1).applyMatrix4(this._m);
-        const hit = this.cast(this._o, this._d);
+        const hit = this.cast(this._o, this._d, this.locked, true);
         if (hit) {
           c.hit = hit.handler;
           hovered.add(hit.handler);
@@ -231,7 +231,7 @@ export class Input {
     if (useGaze) {
       cam.getWorldPosition(this._o);
       cam.getWorldDirection(this._d);
-      const hit = this.locked ? null : this.cast(this._o, this._d);
+      const hit = this.cast(this._o, this._d, this.locked);
       const h = hit ? hit.handler : null;
       if (h) hovered.add(h);
       if (this.gaze.blocked) {

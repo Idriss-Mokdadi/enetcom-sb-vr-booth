@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mascot lab · IEEE ENET'Com SB booth</title>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <style>
+    @font-face { font-family: 'Montserrat'; src: url('vendor/fonts/montserrat-600.woff2') format('woff2'); font-weight: 600; }
+    @font-face { font-family: 'Montserrat'; src: url('vendor/fonts/montserrat-700.woff2') format('woff2'); font-weight: 700; }
+    @font-face { font-family: 'Montserrat'; src: url('vendor/fonts/montserrat-800.woff2') format('woff2'); font-weight: 800; }
+    html, body { margin: 0; height: 100%; background: #06122a; overflow: hidden; font-family: 'Montserrat', system-ui, sans-serif; color: #e9eef4; }
+    #stage { position: fixed; inset: 0; }
+    #stage canvas { display: block; cursor: grab; }
+    #panel { position: fixed; top: 16px; left: 16px; width: 286px; padding: 16px 16px 14px; background: rgba(6, 18, 42, .82); border: 1px solid rgba(95, 176, 232, .22); backdrop-filter: blur(8px); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+    h1 { margin: 0 0 2px; font: 800 15px/1.2 'Montserrat'; letter-spacing: .08em; text-transform: uppercase; }
+    h1 b { color: #ff8a2a; }
+    .sub { margin: 0 0 12px; font: 600 11px/1.4 'Montserrat'; color: #9fb4cc; }
+    .lab { margin: 12px 0 6px; font: 700 10px/1 'Montserrat'; letter-spacing: .14em; text-transform: uppercase; color: #5fb0e8; }
+    .row { display: flex; flex-wrap: wrap; gap: 5px; }
+    button { font: 700 11px/1 'Montserrat'; color: #e9eef4; background: rgba(95, 176, 232, .1); border: 1px solid rgba(95, 176, 232, .28); padding: 7px 9px; cursor: pointer; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+    button:hover { background: rgba(95, 176, 232, .22); }
+    button.on { background: #e85d00; border-color: #ff8a2a; color: #fff; }
+    .big button { padding: 9px 10px; font-size: 12px; }
+    #combo { margin: 8px 0 0; font: 600 10px/1.45 'Montserrat'; color: #9fb4cc; }
+    .prow { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0; }
+    .prow span { font: 700 10px 'Montserrat'; color: #c9d6e6; white-space: nowrap; }
+    .seg { display: flex; gap: 4px; }
+    .seg button { padding: 6px 7px; font-size: 10px; }
+    #panel { width: 330px; max-height: calc(100vh - 60px); overflow: auto; }
+    #hint { position: fixed; right: 16px; bottom: 14px; font: 600 11px 'Montserrat'; color: #6f86a3; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="panel">
+    <h1>Ampy <b>lab</b></h1>
+    <p class="sub">IEEE ENET'Com SB booth mascot · mix the parts</p>
+    <div class="lab">Parts</div>
+    <div id="parts"></div>
+    <div class="row" style="margin-top:6px"><button id="allNew">Chosen combo</button><button id="allOld">All old (round 2)</button></div>
+    <p id="combo"></p>
+    <div class="lab">Story moments</div>
+    <div class="row" id="demos"></div>
+    <div class="lab">Moods</div>
+    <div class="row" id="moods"></div>
+  </div>
+  <div id="hint">Drag to turn around · wheel to zoom · S story · E engine-out fall</div>
+  <script type="module" src="js/mascot-lab.js"></script>
+</body>
+</html>

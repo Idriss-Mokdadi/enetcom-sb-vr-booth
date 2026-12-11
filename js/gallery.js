@@ -8,6 +8,7 @@ const EYE = new THREE.Vector3(0, 1.6, 0);
 const R = 3.3;
 const W = 1.25;
 const deg = THREE.MathUtils.degToRad;
+const FILL = 20;
 const planeGeo = new THREE.PlaneGeometry(1, 1);
 const frameGeos = new Map();
 const frameWhite = new THREE.Color(0x9fc2e6);
@@ -68,12 +69,15 @@ export class Gallery {
     const closing = this.closeNow(fromPos);
     this.currentId = event.id;
     const delay = closing ? 0.28 : 0;
-    const list = PHOTOS[event.id] || [];
+    const photos = PHOTOS[event.id] || [];
+    const count = photos.length ? Math.max(photos.length, FILL) : 0;
+    const list = Array.from({ length: count }, (_, i) => photos[i % photos.length]);
     const slots = layout(list.length);
+    const shared = new Map();
     const base = `assets/photos/${event.id}`;
 
-    const panelMat = new THREE.MeshBasicMaterial({ map: panelTexture(event, list.length), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 1.32 * (640 / 1200)), panelMat);
+    const panelMat = new THREE.MeshBasicMaterial({ map: panelTexture(event, photos.length), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6 * (640 / 1200)), panelMat);
     placeOnRing(0, 1.66, 2.45, panel.position);
     panel.lookAt(this.eye());
     panel.scale.set(1, 0.001, 1);
@@ -127,8 +131,10 @@ export class Gallery {
         item.handler.enabled = true;
       } });
 
-      this.queue.load(item.md).then((tex) => {
-        if (!item.alive || token !== this.token) return disposeTexture(tex);
+      item.owns = !shared.has(item.md);
+      if (item.owns) shared.set(item.md, this.queue.load(item.md));
+      shared.get(item.md).then((tex) => {
+        if (!item.alive || token !== this.token) return item.owns && disposeTexture(tex);
         item.tex = tex;
         mat.map = tex;
         mat.color.set(0xffffff);
@@ -231,7 +237,7 @@ export class Gallery {
           this.group.remove(item.g);
           item.mat.dispose();
           item.fmat.dispose();
-          disposeTexture(item.tex);
+          if (item.owns) disposeTexture(item.tex);
           disposeTexture(item.lgTex);
         },
       });
@@ -261,7 +267,7 @@ export class Gallery {
       this.group.remove(item.g);
       item.mat.dispose();
       item.fmat.dispose();
-      disposeTexture(item.tex);
+      if (item.owns) disposeTexture(item.tex);
       disposeTexture(item.lgTex);
     }
     if (this.panel) {

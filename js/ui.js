@@ -28,12 +28,12 @@ export function nodeLabelTexture(kicker, title) {
   return canvasTexture(768, 220, (g, w) => {
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
-    g.font = '700 30px Montserrat';
+    g.font = '700 34px Montserrat';
     setSpacing(g, 6);
     g.fillStyle = u.kicker;
     g.fillText(kicker.toUpperCase(), w / 2, 52);
     setSpacing(g, 0);
-    g.font = '800 64px Montserrat';
+    g.font = '800 74px Montserrat';
     g.fillStyle = u.text;
     g.shadowColor = u.shadow;
     g.shadowBlur = 16;

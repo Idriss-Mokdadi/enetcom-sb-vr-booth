@@ -407,8 +407,10 @@ function applyHole(P, logo, F) {
 const PANO_CREDIT = 'Google Earth  ·  Imagery: Airbus, Maxar Technologies, Landsat / Copernicus, Data SIO, NOAA, U.S. Navy, NGA, GEBCO, IBCAO, U.S. Geological Survey, PGC/NASA';
 
 const PANO_FRAG = /* glsl */ `
+  #define SIGN_U0 0.541016
+  #define SIGN_U1 0.560547
   uniform sampler2D map, maskT, bldT;
-  uniform float uOpacity, uDim, uPing, uGlow, uTime, uNight, uStars, uWin, uWinOff, uFlow, uSign, uScar, uZoom, uStreak, uFrame, uPortal, uFloorV, uSpot, uScan, uHole, uDimK;
+  uniform float uOpacity, uDim, uPing, uGlow, uTime, uNight, uStars, uWin, uWinOff, uFlow, uSign, uSignP, uScar, uZoom, uStreak, uFrame, uPortal, uFloorV, uSpot, uScan, uHole, uDimK;
   uniform vec2 uC, uWipe, uSC; uniform vec4 uFrameR, uBld, uBldR;
   varying vec2 vUv;
   const float PI = 3.14159265;
@@ -509,11 +511,12 @@ const PANO_FRAG = /* glsl */ `
     }
 
     if (uSign > 0.0 || uScar > 0.0) {
-      float art = m.b;
+      float art = m.b * clamp((uSignP - (suv.x - SIGN_U0) / (SIGN_U1 - SIGN_U0)) / 0.08 + 0.5, 0.0, 1.0);
+      float done = step(1.0, uSignP);
       float sd = length(vec2(fract(suv.x - uSC.x + 0.5) - 0.5, suv.y - uSC.y) * vec2(2.0, 1.0));
-      float pulse = 1.4 + 0.5 * sin(uTime * 10.0);
-      col = mix(col, vec3(1.0, 0.55, 0.15) * pulse * 1.3, clamp(art * 1.6, 0.0, 1.0) * uSign * (1.0 - uScar));
-      col += vec3(1.0, 0.45, 0.1) * (exp(-sd * sd * 40000.0) * 0.9 + exp(-sd * sd * 4000.0) * 0.35) * uSign * (1.0 - uScar);
+      float pulse = 1.0 + 0.18 * sin(uTime * 6.0);
+      col = mix(col, vec3(0.98, 0.42, 0.06) * pulse, clamp(art * 1.6, 0.0, 1.0) * uSign * (1.0 - uScar));
+      col += vec3(1.0, 0.45, 0.1) * (exp(-sd * sd * 40000.0) * 0.35 + exp(-sd * sd * 4000.0) * 0.15) * uSign * done * (1.0 - uScar);
       col = mix(col, col * 0.2 + vec3(0.5, 0.12, 0.02) * (0.4 + 0.3 * sin(uTime * 13.0 + suv.x * 900.0)), art * uScar);
     }
 
@@ -561,6 +564,7 @@ function resetPano(P) {
   u.uFlow.value = -1;
   u.uWipe.value.set(0, -1);
   u.uSign.value = 0;
+  u.uSignP.value = 9;
   u.uScar.value = 0;
   u.uZoom.value = 1;
   u.uStreak.value = 0;
@@ -620,7 +624,7 @@ function makePano() {
       map: { value: tex }, maskT: { value: maskTex }, uOpacity: { value: 1 }, uDim: { value: 0 }, uPing: { value: -1 }, uGlow: { value: 0 },
       uC: { value: new THREE.Vector2(FACADE.u, FACADE.v) }, uTime: { value: 0 },
       uNight: { value: 0 }, uStars: { value: 0 }, uWin: { value: 0 }, uWinOff: { value: 0 }, uFlow: { value: -1 },
-      uWipe: { value: new THREE.Vector2(0, -1) }, uSign: { value: 0 }, uScar: { value: 0 }, uSC: { value: new THREE.Vector2(SIGN.x / PW, 1 - SIGN.y / PH) },
+      uWipe: { value: new THREE.Vector2(0, -1) }, uSign: { value: 0 }, uSignP: { value: 9 }, uScar: { value: 0 }, uSC: { value: new THREE.Vector2(SIGN.x / PW, 1 - SIGN.y / PH) },
       uZoom: { value: 1 }, uStreak: { value: 0 }, uFrame: { value: 0 }, uPortal: { value: 0 },
       uFrameR: { value: new THREE.Vector4(SIGN_FRAME[0] / PW, 1 - SIGN_FRAME[3] / PH, SIGN_FRAME[2] / PW, 1 - SIGN_FRAME[1] / PH) },
       uFloorV: { value: 1 - FACADE_BOTTOM / PH },
@@ -643,8 +647,6 @@ function makePano() {
     new THREE.PlaneGeometry(1.9, 0.08),
     new THREE.MeshBasicMaterial({
       map: canvasTexture(2048, 86, (g, w, h) => {
-        g.fillStyle = 'rgba(2,8,20,0.55)';
-        g.fillRect(0, 0, w, h);
         g.font = '500 30px Montserrat, sans-serif';
         g.fillStyle = 'rgba(235,242,250,0.95)';
         g.textAlign = 'center';
@@ -656,8 +658,8 @@ function makePano() {
       toneMapped: false,
     })
   );
-  credit.position.set(0, 0.62, -2.3);
-  credit.rotation.x = -0.45;
+  credit.position.set(0, 0.06, -1.15);
+  credit.rotation.x = -Math.PI / 2;
   credit.renderOrder = 40;
   credit.visible = false;
   const P = { video, sphere, mat, credit, tex, winPts: null };
@@ -1193,482 +1195,92 @@ function signOrbit(tip) {
   return pts;
 }
 
+export const STORY = {
+  W: 7.5,
+  hold: [14.5, 6.5],
+  F: PANO_LEN + 14,
+  sign: [PANO_LEN + 14.4, PANO_LEN + 18.4],
+  splat: 43.2,
+  logoIn: 43.7,
+  wipe: [44.9, 47.1],
+  paint: [47.9, 51.9],
+  plugAt: 52.2,
+  plugged: 54.0,
+  edge: [-1.7, 1.75],
+  zoom: 3.2,
+};
+export function videoTime(t) {
+  const [h0, len] = STORY.hold;
+  if (t < h0) return t - STORY.W;
+  if (t < h0 + len) return h0 - STORY.W;
+  return t - STORY.W - len;
+}
+export const SIGN_PX = { x0: 2216, x1: 2296, y: 1070 };
+export function signPoint(p, dist, target = new THREE.Vector3()) {
+  const z = STORY.zoom;
+  return pxDir(SIGN.x + (lerp(SIGN_PX.x0, SIGN_PX.x1, p) - SIGN.x) * z, SIGN.y + (SIGN_PX.y - SIGN.y) * z, target).multiplyScalar(dist).add(EYE);
+}
+export function storyEdge(t) {
+  return lerp(STORY.edge[0], STORY.edge[1], ease.inOutSine(seg(t, ...STORY.paint)));
+}
+export function facadePoint(dist, target = new THREE.Vector3()) {
+  const el = THREE.MathUtils.degToRad(FACADE.el);
+  return target.set(0, Math.sin(el), -Math.cos(el)).multiplyScalar(dist).add(EYE);
+}
+const _n = new THREE.Vector3();
+const _p = new THREE.Vector3();
+
 export const VARIANTS = [
   {
-    id: 'trace',
-    name: 'Signal trace',
-    blurb: 'Like an oscilloscope beam, glowing lines draw the outline of every piece; then each outline fills and grows into solid 3D.',
-    apply(t, { logo, extras }) {
-      const o = extras.outlines;
-      o.visible = t > 2.6 && t < 6.8;
-      o.material.uniforms.uT.value = t;
-      o.material.uniforms.uFade.value = 1 - ease.inOutSine(seg(t, 5.7, 6.8)) * 0.999;
-      traceSolids(logo, t, 0);
-    },
-  },
-  {
-    id: 'xxl',
-    name: 'Signal trace XXL',
-    blurb: 'In total darkness the trace lines draw the logo at giant scale on a 360° wall of light around you, then everything converges into the logo in front.',
-    T: { orbit: [0.7, 6.4], turns: 2.2, zipIn: [6.4, 7.0], sweep: [7.0, 8.0], shift: 1.0 },
-    apply(t, { logo, extras }) {
-      const o = extras.outlines;
-      const u = o.material.uniforms;
-      o.visible = t > 0.7 && t < 7.2;
-      u.uT.value = t;
-      u.uOff.value = -1.9;
-      u.uWrap.value = 1 - ease.inOutCubic(seg(t, 4.3, 5.7));
-      u.uSpin.value = -0.6 * (1 - ease.outCubic(seg(t, 0.7, 5.0)));
-      u.uFade.value = 1 - ease.inOutSine(seg(t, 6.3, 7.2)) * 0.999;
-      logo.pieces.forEach((h, i) => {
-        const s = seg(t, 5.55 + order(h) * 0.5, 6.15 + order(h) * 0.5);
-        h.visible = s > 0;
-        h.scale.set(1, 1, Math.max(0.001, ease.outBack(s, 1.6)));
-      });
-      return { env: ease.inOutSine(seg(t, 4.2, 5.8)), floor: t > 4.6, haloMul: seg(t, 5.6, 6.6) };
-    },
-  },
-  {
-    id: 'inside',
-    name: 'Inside the monument',
-    blurb: 'You start in the dark inside the giant ENET\'Com building; light pours through its windows, the comet streaks past outside, then you drift back out through a window as it shrinks into the logo.',
-    T: { orbit: [0.8, 6.6], turns: 1.6, zipIn: [6.6, 7.2], sweep: [7.2, 8.2], shift: 1.3 },
-    orbit(tip, center) {
-      return bigOrbit(tip, center, { r: 10, turns: 1.6, y: 3.2 });
-    },
-    apply(t, { logo, extras }) {
-      const G = 55;
-      const Z0 = 2;
-      const sh = extras.shafts;
-      if (!sh.target) {
-        const b = logo.building;
-        const main = b.reduce((m, h) => (h.userData.h * h.userData.w > m.userData.h * m.userData.w ? h : m), b[0]);
-        const wins = sh.wins.filter((w) => w.h === main);
-        sh.target = wins.reduce((m, w) => ((w.x1 - w.x0) * (w.y1 - w.y0) > (m.x1 - m.x0) * (m.y1 - m.y0) ? w : m), wins[0]);
-      }
-      const W = sh.target;
-      const d = W.h.userData;
-      const u = ease.inOutCubic(seg(t, 3.7, 6.1));
-      const zm = lerp(Z0, 1, ease.inOutSine(seg(t, 3.9, 6.1)));
-      const zFront = (d.depth / 2 + 1.6) * S * zm;
-      const wx = d.flat.x + (W.x0 + W.x1) / 2;
-      const wy = d.flat.y + (W.y0 + W.y1) / 2;
-      const L0 = va.set(wx, wy - (W.y1 - W.y0) * 0.22, 0);
-      const Lx = vb.set(wx, wy, zFront + 0.05);
-      const L1 = new THREE.Vector3(0, 1.6 - 1.72, 4.2);
-      const L = new THREE.Vector3();
-      if (u < 0.28) L.lerpVectors(L0, Lx, u / 0.28);
-      else L.lerpVectors(Lx, L1, (u - 0.28) / 0.72);
-      const s = Math.exp(Math.log(G) * (1 - u));
-      const rootPos = EYE.clone().sub(L.multiplyScalar(s));
-      for (const h of logo.building) h.scale.z = zm;
-      for (const h of [...logo.title, ...logo.subtitle]) h.visible = false;
-      for (const m of sh.meshes) m.visible = t < 5.2;
-      sh.mat.uniforms.uOpacity.value = seg(t, 0.9, 2.4) * (1 - seg(t, 3.7, 4.8));
-      const o = extras.outlines;
-      o.visible = t > 5.3 && t < 7.4;
-      o.material.uniforms.uT.value = t;
-      o.material.uniforms.uOff.value = 2.6;
-      o.material.uniforms.uMask.value.set(0, 1, 1);
-      o.material.uniforms.uFade.value = 1 - ease.inOutSine(seg(t, 6.6, 7.4)) * 0.999;
-      traceSolids(logo, t, 2.6, [0, 1, 1]);
-      return { env: seg(t, 0.6, 2.2), floor: t > 5.0, rootPos, rootScale: s, haloMul: seg(t, 5.5, 6.5) };
-    },
-  },
-  {
-    id: 'dive',
-    name: "Dive to ENET'Com",
-    blurb: "From space, Earth turns to Tunisia; you descend over the country, the Sfax region and the real streets of Sakiet Ezzit until you land at the ENET'Com campus. Flash, darkness, and the logo is traced out of the void.",
-    T: { pulse: [0, 0.01], orbit: [11.2, 13.4], turns: 1.1, zipIn: [13.4, 14.0], sweep: [14.0, 15.0], shift: 9.2 },
+    id: 'ampy',
+    name: 'Ampy story',
+    blurb: "Ampy welcomes you at the booth and flies with you to space until his engine dies. In Sfax he paints ENET'COM on the real facade, splashes your view, paints the 3D logo and plugs it in: the shock lights the logo's orange comet.",
+    T: { pulse: [0, 0.01], orbit: [47.4, 47.5], turns: 1.12, zipIn: [47.9, 51.9], sweep: [54.0, 55.5], zipOut: [56.7, 57.2], dive: [57.2, 58.15], move: [57.25, 58.6], arc: [58.15, 59.35], swooshBack: [58.85, 59.5], hint: [59.7, 60.3], end: 60.5 },
     apply(t, { logo, extras, time }) {
-      const X = extras.dive;
-      if (!X) return {};
-      const E = X.earth;
-      const ER = X.EARTH_R;
-      const live = t < 10.35;
-      X.group.visible = live;
-      const k0 = 2.6 / ER;
-      const k1 = 0.035;
-      const z = ease.inOutCubic(seg(t, 4.0, 9.0));
-      const k = Math.exp(lerp(Math.log(k0), Math.log(k1), z));
-      const A = va.set(0, lerp(0.2, 0, z), lerp(-3.2, -7, ease.inOutSine(seg(t, 4.0, 9.0))));
-      X.D.position.copy(A);
-      X.D.scale.setScalar(k);
-
-      const lk = Math.log10(k);
-      const band = (a, b, c, e) => seg(lk, Math.log10(a), Math.log10(b)) * (1 - seg(lk, Math.log10(c), Math.log10(e)));
-      X.pCountry.material.uniforms.uOpacity.value = band(2.5e-6, 8e-6, 1.6e-4, 4.5e-4);
-      X.pRegion.material.uniforms.uOpacity.value = band(1e-4, 3e-4, 2.5e-3, 6e-3);
-      X.pCity.material.uniforms.uOpacity.value = band(2e-3, 5e-3, 1e9, 1e10);
-      const cityOn = seg(lk, Math.log10(3e-3), Math.log10(1.5e-2));
-      X.holo.uniforms.uOpacity.value = cityOn;
-      X.holo.uniforms.uRise.value = seg(t, 7.2, 9.6);
-      X.realHolo.uniforms.uOpacity.value = cityOn;
-      X.realHolo.uniforms.uRise.value = seg(t, 7.2, 9.6);
-      X.campusHolo.uniforms.uOpacity.value = cityOn;
-      X.campusHolo.uniforms.uRise.value = seg(t, 7.6, 8.6);
-      X.pCity.material.uniforms.uPing.value = ((time * 520) % 2600) - 100;
-      X.inst.visible = X.holo.uniforms.uOpacity.value > 0.001;
-
-      const front = seg(t, 0.3, 1.6);
-      const w = ease.inOutCubic(seg(t, 2.6, 4.0));
-      const earthFade = 1 - seg(lk, Math.log10(4e-6), Math.log10(1.4e-5));
-      E.outer.visible = earthFade > 0.001;
-      E.dots.material.uniforms.uAppear.value = seg(t, 0.4, 1.9) * 1.1;
-      E.dots.material.uniforms.uOpacity.value = earthFade;
-      E.dots.material.uniforms.uTime.value = time;
-      E.atmo.material.uniforms.uOpacity.value = front * earthFade * 0.9;
-      E.ocean.scale.setScalar(Math.max(0.0001, ease.outCubic(front)));
-      E.pin.visible = false;
-      E.inner.rotation.y = -E.lon - TAU * 0.7 * (1 - ease.outCubic(seg(t, 0.3, 2.6)));
-      const qF = qa.setFromEuler(eu.set(E.lat, 0, 0));
-      const qB = new THREE.Quaternion().setFromEuler(new THREE.Euler(-(Math.PI / 2 - E.lat), 0, 0));
-      E.outer.quaternion.slerpQuaternions(qF, qB, w);
-      const sF = 2.0 / E.R;
-      const sB = (ER * k) / E.R;
-      E.outer.scale.setScalar(Math.exp(lerp(Math.log(sF), Math.log(sB), w)) * lerp(0.85, 1, front));
-      const cF = new THREE.Vector3(0, 1.3, -6.5);
-      const cB = new THREE.Vector3(A.x, A.y - ER * k, A.z);
-      E.outer.position.lerpVectors(cF, cB, w);
-
-      X.marker.position.set(A.x, A.y + 0.01, A.z);
-      const mk = seg(t, 3.4, 4.2) * (1 - seg(t, 8.2, 9.0));
-      X.beam.material.opacity = mk * 0.85;
-      X.ring.material.opacity = mk * (0.5 + 0.5 * Math.sin(time * 5));
-      X.ring.scale.setScalar(1 + ((time * 0.8) % 1) * 1.5);
-      X.flare.material.opacity = mk * 0.9;
-      X.platform.material.uniforms.uOpacity.value = seg(t, 0.2, 1.0) * (1 - seg(t, 8.0, 9.0));
-
-      const fl = seg(t, 10.15, 10.3) * (1 - seg(t, 10.35, 10.9));
-      X.flash.material.opacity = fl;
-      X.flash.visible = fl > 0.001;
-
-      for (const h of logo.pieces) h.visible = false;
-      const o = extras.outlines;
-      o.visible = t > 10.7 && t < 14.3;
-      o.material.uniforms.uT.value = t;
-      o.material.uniforms.uOff.value = 8.1;
-      o.material.uniforms.uFade.value = 1 - ease.inOutSine(seg(t, 13.4, 14.3)) * 0.999;
-      traceSolids(logo, t, 8.1);
-      const env = live ? seg(t, 0.0, 1.0) : seg(t, 12.6, 14.0);
-      return { env, floor: t > 10.35, haloMul: seg(t, 12.8, 13.8), pulseOff: true };
-    },
-  },
-  {
-    id: 'earth360',
-    name: 'Google Earth 360',
-    blurb: "A real 360° Google Earth flight: from Parc Ali Baba (Hammamet, the booth) up to space, down over the ENET'Com campus and close to its facade. Glowing lines trace the logo's building right on the real facade, it rises in 3D and glides into the logo, then the letters are traced.",
-    T: { pulse: [0, 0.01], orbit: [25.0, 27.6], turns: 1.1, zipIn: [27.6, 28.2], sweep: [28.2, 29.2], shift: 22 },
-    orbit: earthOrbit,
-    apply(t, { logo, extras }) {
       const P = extras.pano;
       const L = PANO_LEN;
-      const end = L + 3.8;
-      const live = t < end;
+      const tv = videoTime(t);
+      const held = t >= STORY.hold[0] && t < STORY.hold[0] + STORY.hold[1];
+      const live = t >= STORY.W && t < STORY.logoIn;
       P.sphere.visible = live;
-      P.credit.visible = live;
-      syncPano(P, t, L);
-      if (!P.fit) {
-        const r = logo.root;
-        const keep = [r.position.clone(), r.scale.clone(), r.rotation.clone()];
-        r.position.set(0, 0, 0);
-        r.scale.setScalar(1);
-        r.rotation.set(0, 0, 0);
-        logo.spin.rotation.set(0, 0, 0);
-        for (const h of logo.building) h.scale.set(1, 1, 1);
-        r.updateMatrixWorld(true);
-        const inv = r.matrixWorld.clone().invert();
-        const box = new THREE.Box3();
-        for (const h of logo.building) box.expandByObject(h);
-        box.applyMatrix4(inv);
-        r.position.copy(keep[0]);
-        r.scale.copy(keep[1]);
-        r.rotation.copy(keep[2]);
-        const az = THREE.MathUtils.degToRad(FACADE.az) - AZ0;
-        const el = THREE.MathUtils.degToRad(FACADE.el);
-        const D = 9;
-        const H = 2 * D * Math.tan(THREE.MathUtils.degToRad(FACADE.h) / 2);
-        const sc = H / (box.max.y - box.min.y);
-        const c = box.getCenter(new THREE.Vector3());
-        const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
-        const pt = EYE.clone().addScaledVector(dir, D);
-        const off = c.multiplyScalar(sc).applyAxisAngle(new THREE.Vector3(0, 1, 0), -az);
-        P.fit = { pos: pt.sub(off), scale: sc, rot: -az, end: new THREE.Vector3(0, 1.72, -4.2) };
-        P.mat.uniforms.uC.value.set(FACADE.u, FACADE.v);
-      }
-      const F = P.fit;
-      const g = ease.inOutCubic(seg(t, L + 2.2, L + 3.7));
-      const rootPos = new THREE.Vector3().lerpVectors(F.pos, F.end, g);
-      rootPos.y += Math.sin(g * Math.PI) * 0.35;
-      const rootScale = Math.exp(lerp(Math.log(F.scale), 0, g));
-      const rootRotY = lerp(F.rot, 0, g);
+      P.credit.visible = live && tv < L;
+      if (tv < 0) {
+        if (!P.video.paused) P.video.pause();
+        if (P.video.readyState >= 1 && P.video.currentTime > 0.05) P.video.currentTime = 0;
+      } else if (held) {
+        if (!P.video.paused) P.video.pause();
+        if (P.video.readyState >= 1 && Math.abs(P.video.currentTime - tv) > 0.05) P.video.currentTime = tv;
+      } else syncPano(P, tv, L);
       const u = P.mat.uniforms;
-      u.uDim.value = ease.inOutSine(seg(t, L + 0.3, L + 2.2));
-      const pg = seg(t, L + 1.4, L + 2.6);
-      u.uPing.value = pg > 0 && pg < 1 ? 0.02 + pg * 0.2 : -1;
-      u.uGlow.value = Math.sin(seg(t, L + 1.2, L + 2.6) * Math.PI) * 0.5;
-      u.uOpacity.value = Math.min(1, t / 0.6) * (1 - ease.inOutSine(seg(t, L + 2.4, end)));
-      P.credit.material.opacity = Math.min(1, t / 0.6) * (1 - seg(t, L + 2.4, end));
-      for (const h of logo.pieces) h.visible = false;
-      const offB = L - 2.92;
-      const off2 = 3.2;
-      const o = extras.outlines;
-      o.visible = t > L && t < L + 7.1;
-      o.material.uniforms.uT.value = t;
-      o.material.uniforms.uOff.value = offB;
-      o.material.uniforms.uOff2.value = off2;
-      o.material.uniforms.uWidth.value = lerp(0.0042 * 0.55, 0.0042, g);
-      o.material.uniforms.uFade.value = 1 - ease.inOutSine(seg(t, L + 6.0, L + 7.0)) * 0.999;
-      traceSolids(logo, t, offB, [1, 1, 1], off2);
+      u.uOpacity.value = seg(t - STORY.W, 0, 0.8);
+      u.uTime.value = time;
+      u.uSign.value = 0;
+      u.uZoom.value = 1 + (STORY.zoom - 1) * ease.inOutCubic(seg(t, STORY.F - 1.2, STORY.F));
+      u.uSignP.value = t < STORY.sign[0] ? 0 : t > STORY.sign[1] ? 9 : seg(t, ...STORY.sign);
+      P.credit.material.opacity = 0.6 * seg(tv, 0, 0.6) * (1 - seg(tv, L - 1.4, L));
+      const [p0, p1] = STORY.paint;
+      const painting = t <= p1;
+      const world = logo.root.parent;
+      _n.set(-1, 0, 0).applyQuaternion(world.quaternion);
+      world.localToWorld(_p.set(storyEdge(t), 1.7, -4.2));
+      if (t < p0 - 0.05) for (const h of logo.pieces) h.visible = false;
+      else if (painting) {
+        logo.printClip.setFromNormalAndCoplanarPoint(_n, _p);
+        logo.clip.setFromNormalAndCoplanarPoint(_n, _p);
+      }
+      const zo = this.T.zipOut[0];
+      const shock = t > STORY.plugged && t < STORY.plugged + 1.6;
       return {
-        env: t < L + 2.4 ? 0 : ease.inOutSine(seg(t, L + 2.4, L + 4.0)),
-        floor: t > end,
-        haloMul: seg(t, L + 4.5, L + 5.5),
+        env: t < STORY.logoIn - 0.1 ? 0 : ease.inOutSine(seg(t, STORY.logoIn - 0.1, STORY.logoIn + 0.7)),
+        floor: t > STORY.logoIn + 0.3,
+        black: t < STORY.W ? 1 : 1 - seg(t - STORY.W, 0, 0.8),
         pulseOff: true,
-        rootPos,
-        rootScale,
-        rootRotY,
+        haloMul: seg(t, p1, p1 + 1.4),
+        noComet: t < zo,
+        noTrails: t < zo,
+        ownReveal: t >= p0 - 0.05 && painting,
+        glowMul: t < zo ? seg(t, STORY.plugged - 0.1, STORY.plugged + 0.4) * (shock ? 0.55 + 0.45 * Math.sin(time * 47) : 1) : 1,
       };
-    },
-  },
-  {
-    id: 'earthBecome',
-    name: 'The building becomes the logo',
-    blurb: "The flight lands at the ENET'Com building. An orange scan wakes it up, the logo's outline lights on its walls, then the building itself peels off the photo and flies to you, reshaping into the logo while its photo melts into the logo colours. The swoosh painted on the sign tears off as the comet, circles you and zips into the logo, and the real building returns to its place.",
-    T: { pulse: [0, 0.01], orbit: [PANO_LEN + 3.2, PANO_LEN + 6.4], turns: 1.25, zipIn: [PANO_LEN + 6.4, PANO_LEN + 7.0], sweep: [PANO_LEN + 7.2, PANO_LEN + 8.2], shift: PANO_LEN + 3.8 },
-    orbit: signOrbit,
-    apply(t, { logo, extras, time }) {
-      const P = extras.pano;
-      const L = PANO_LEN;
-      const end = L + 7.0;
-      earthCommon(t, P, L, end);
-      const u = P.mat.uniforms;
-      u.uTime.value = time;
-      u.uDim.value = 0.88 * ease.inOutSine(seg(t, L - 0.2, L + 0.8)) + 0.12 * ease.inOutSine(seg(t, L + 3.6, L + 5.0));
-      u.uDimK.value = 0.45;
-      u.uSpot.value = 1 - seg(t, L + 3.9, L + 4.8);
-      u.uScan.value = t > L + 0.1 ? (t - (L + 0.1)) / 0.9 : 0;
-      u.uHole.value = ease.inOutSine(seg(t, L + 1.25, L + 1.7)) * (1 - ease.inOutSine(seg(t, L + 2.9, L + 3.9)));
-      u.uSign.value = seg(t, L + 2.3, L + 2.9) * (1 - seg(t, L + 3.15, L + 3.3));
-      u.uOpacity.value = Math.min(1, t / 0.6) * (1 - ease.inOutSine(seg(t, L + 5.3, end)));
-      if (!P.ghost) P.ghost = makeGhost(P, logo);
-      if (!P.bfit) {
-        P.bfit = becomeFit(logo, extras.outlines);
-        applyHole(P, logo, P.bfit);
-        const F = P.bfit;
-        const r = Math.pow(F.sx / F.sy, 0.25);
-        const avg = (F.sx + F.sy) / 2;
-        const bc = buildingBox(logo).getCenter(new THREE.Vector3());
-        const c0 = F.pos.clone().add(new THREE.Vector3(bc.x * F.sx, bc.y * F.sy, 0));
-        const c1 = EYE.clone().addScaledVector(va.subVectors(c0, EYE), 0.78).add(new THREE.Vector3(0, 0.12, 0));
-        const c3 = LOGO_AT.clone().add(new THREE.Vector3(bc.x, bc.y, 0));
-        F.keys = {
-          t: [L + 1.2, L + 2.0, L + 3.0, L + 3.9],
-          bc,
-          path: new THREE.CatmullRomCurve3([c0, c1, new THREE.Vector3(c3.x * 0.4, 1.62, -3.0), c3], false, 'catmullrom', 0.5),
-          s: [[F.sx, F.sy, 0.03], [F.sx * 0.83, F.sy * 0.83, avg * 0.43], [1.6 * r, 1.6 / r, 1.6], [1, 1, 1]],
-          r: [0, -0.22, 0.55, 0],
-        };
-      }
-      const F = P.bfit;
-      const G = P.ghost;
-      const K = F.keys;
-      let si = 0;
-      while (si < 2 && t > K.t[si + 1]) si++;
-      const lt = seg(t, K.t[si], K.t[si + 1]);
-      const eP = si === 0 ? ease.outCubic(lt) : si === 1 ? ease.inOutSine(lt) : ease.outCubic(lt);
-      const eS = si === 2 ? ease.outBack(lt, 1.3) : eP;
-      const cPos = K.path.getPoint((si + eP) / 3);
-      const sA = K.s[si];
-      const sB = K.s[si + 1];
-      const sc = new THREE.Vector3(
-        Math.exp(lerp(Math.log(sA[0]), Math.log(sB[0]), eS)),
-        Math.exp(lerp(Math.log(sA[1]), Math.log(sB[1]), eS)),
-        Math.exp(lerp(Math.log(sA[2]), Math.log(sB[2]), eS))
-      );
-      const rootRotY = lerp(K.r[si], K.r[si + 1], eS);
-      const rootPos = cPos.sub(new THREE.Vector3(K.bc.x * sc.x, K.bc.y * sc.y, K.bc.z * sc.z).applyAxisAngle(_Y, rootRotY));
-      const f = lerp(1, 0.78, si === 0 ? eP : 1);
-      logo.spin.scale.copy(sc);
-      for (const h of logo.pieces) h.visible = false;
-      traceLogo(extras, logo, t, L - 2.2, 5.85, L + 9.4, false);
-      extras.outlines.material.uniforms.uWidth.value = 0.0072 / Math.max(sc.x, sc.y, 1);
-      WARP_U.uWarp.value = 1 - ease.inOutSine(seg(t, L + 2.0, L + 3.0));
-      extras.outlines.visible = (t > L + 0.4 && t < L + 4.1) || (t > L + 6.2 && t < L + 10.4);
-      extras.outlines.material.uniforms.uFade.value *= t < L + 4.5 ? 1 - seg(t, L + 3.5, L + 4.0) : 1;
-      if (t > L + 4.5) extras.outlines.material.uniforms.uMask.value.set(0, 1, 1);
-      const showB = t > L + 1.15;
-      const ghostOn = showB && t < L + 3.95;
-      for (const h of logo.building) {
-        h.visible = showB;
-        h.scale.set(1, 1, 1);
-      }
-      setGhost(G, ghostOn);
-      if (ghostOn) {
-        const par = logo.root.parent;
-        par.updateWorldMatrix(true, false);
-        P.sphere.updateWorldMatrix(true, false);
-        G.u.uPanoInv.value.copy(P.sphere.matrixWorld).invert();
-        P.sphere.getWorldPosition(G.u.uEye.value);
-        spinMatrix(par, F.pos, 0, _s.set(F.sx, F.sy, 0.03).clone(), G.u.uFitM.value);
-        spinMatrix(par, rootPos, rootRotY, sc, G.u.uCur.value);
-        G.u.uCurInv.value.copy(G.u.uCur.value).invert();
-        G.u.uMix.value = ease.inOutSine(seg(t, L + 2.3, L + 3.3));
-        G.u.uEdge.value = Math.sin(seg(t, L + 1.15, L + 2.1) * Math.PI) * 1.0 + seg(t, L + 1.8, L + 2.6) * 0.6;
-        G.u.uFlash.value = seg(t, L + 3.7, L + 3.95) * 0.85;
-        G.u.uSweep.value = t > L + 1.2 && t < L + 2.4 ? lerp(-2, 4, seg(t, L + 1.2, L + 2.4)) * f + 0.5 : 0;
-        G.u.uTime.value = time;
-      }
-      return {
-        env: ease.inOutSine(seg(t, L + 5.0, L + 7.0)),
-        floor: t > end,
-        haloMul: seg(t, L + 6.5, L + 7.5),
-        pulseOff: true,
-        rootPos,
-        rootScale: 1,
-        rootRotY,
-      };
-    },
-  },
-  {
-    id: 'earthNight',
-    name: 'Night falls, school wakes',
-    blurb: "The Google Earth flight lands at the ENET'Com facade. The sun goes down in seconds and stars come out in the real sky; the school's windows light up one by one, light runs from the building across the ground to your feet, then every lit window lifts off as sparks that fly over you and build the logo.",
-    T: { pulse: [0, 0.01], orbit: [PANO_LEN + 7.6, PANO_LEN + 9.8], turns: 1.1, zipIn: [PANO_LEN + 9.8, PANO_LEN + 10.4], sweep: [PANO_LEN + 10.4, PANO_LEN + 11.4], shift: PANO_LEN + 4.2 },
-    orbit: earthOrbit,
-    apply(t, { logo, extras, time }) {
-      const P = extras.pano;
-      const L = PANO_LEN;
-      const end = L + 7.6;
-      earthCommon(t, P, L, end);
-      const u = P.mat.uniforms;
-      u.uTime.value = time;
-      u.uNight.value = ease.inOutSine(seg(t, L + 0.2, L + 2.6));
-      u.uStars.value = seg(t, L + 1.4, L + 3.0);
-      u.uWin.value = seg(t, L + 1.8, L + 3.6);
-      u.uWinOff.value = seg(t, L + 4.3, L + 5.8);
-      u.uFlow.value = t > L + 2.9 ? (t - (L + 2.9)) / 1.5 : -1;
-      u.uOpacity.value = Math.min(1, t / 0.6) * (1 - ease.inOutSine(seg(t, L + 5.6, end)));
-      if (!P.sparks && (P.winPts || t > L + 4)) {
-        P.sparks = makeSparks(P, logo);
-        P.sphere.parent.add(P.sparks);
-      }
-      if (P.sparks) {
-        const s = P.sparks;
-        s.visible = t > L + 4.2 && t < L + 8.2;
-        s.material.uniforms.uT.value = t - (L + 4.2);
-        s.material.uniforms.uTime.value = time;
-        s.material.uniforms.uPix.value = FX.pix;
-        s.material.uniforms.uFade.value = 1 - seg(t, L + 6.9, L + 8.1);
-      }
-      for (const h of logo.pieces) h.visible = false;
-      traceLogo(extras, logo, t, L + 1.85, 2.05, L + 9.0, true);
-      return { env: ease.inOutSine(seg(t, L + 5.6, L + 7.8)), floor: t > L + 7.4, haloMul: seg(t, L + 8, L + 9), pulseOff: true };
-    },
-  },
-  {
-    id: 'earthShatter',
-    name: 'World shatters into stars',
-    blurb: "At the facade, glowing cracks run through the whole 360° world, starting from the building and spreading behind you. The world breaks into thousands of shards that float around you in slow motion and rise to become the stars of the night sky, while the facade's own shards fly together and lock into the logo building.",
-    T: { pulse: [0, 0.01], orbit: [PANO_LEN + 5.4, PANO_LEN + 7.8], turns: 1.1, zipIn: [PANO_LEN + 7.8, PANO_LEN + 8.4], sweep: [PANO_LEN + 8.4, PANO_LEN + 9.4], shift: PANO_LEN + 2.2 },
-    orbit: earthOrbit,
-    apply(t, { logo, extras, time }) {
-      const P = extras.pano;
-      const L = PANO_LEN;
-      const end = L + 8.8;
-      earthCommon(t, P, L, end);
-      P.sphere.visible = t < L;
-      P.mat.uniforms.uOpacity.value = Math.min(1, t / 0.6);
-      if (!P.shards) {
-        P.shards = makeShards(P, logo);
-        P.sphere.parent.add(P.shards);
-      }
-      const s = P.shards;
-      s.visible = t >= L && t < end;
-      s.material.uniforms.uT.value = t - L;
-      s.material.uniforms.uTime.value = time;
-      s.material.uniforms.uOpacity.value = 1 - ease.inOutSine(seg(t, L + 6.6, end));
-      for (const h of logo.pieces) h.visible = false;
-      traceLogo(extras, logo, t, L - 0.85, 2.35, L + 6.6, true);
-      return { env: ease.inOutSine(seg(t, L + 1.4, L + 4.4)), floor: t > L + 5, haloMul: seg(t, L + 5.5, L + 6.5), pulseOff: true };
-    },
-  },
-  {
-    id: 'earthSign',
-    name: 'The sign comes alive',
-    blurb: "At the facade, the ENET'COM swoosh painted on the real sign ignites orange, tears off the wall as the comet and whips 360° around you. Wherever its trail passes, day turns to starry night, until the comet zips into the logo and the building and letters are traced from it.",
-    T: { pulse: [0, 0.01], orbit: [PANO_LEN + 1.2, PANO_LEN + 5.0], turns: 1.25, zipIn: [PANO_LEN + 5.0, PANO_LEN + 5.6], sweep: [PANO_LEN + 8.4, PANO_LEN + 9.4], shift: PANO_LEN + 2.4 },
-    orbit: signOrbit,
-    apply(t, { logo, extras, time, comet }) {
-      const P = extras.pano;
-      const L = PANO_LEN;
-      const end = L + 6.4;
-      earthCommon(t, P, L, end);
-      const u = P.mat.uniforms;
-      u.uTime.value = time;
-      u.uSign.value = seg(t, L + 0.1, L + 1.0);
-      u.uDim.value = 0.45 * ease.inOutSine(seg(t, L + 0.0, L + 0.9));
-      u.uScar.value = seg(t, L + 1.15, L + 1.6);
-      const W = P.wipe || (P.wipe = { a0: 0, last: 0, len: -1 });
-      if (t < L + 1.2 || !comet) W.len = -1;
-      else if (t > L + 5.0) W.len = 99;
-      else {
-        const a = Math.atan2(comet.position.x, -comet.position.z);
-        if (W.len < 0) {
-          W.a0 = a;
-          W.last = a;
-          W.len = 0;
-        } else {
-          const d = ((((a - W.last + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
-          W.len += Math.max(0, d);
-          W.last = a;
-        }
-      }
-      u.uWipe.value.set(W.a0 + AZ0, W.len);
-      u.uOpacity.value = Math.min(1, t / 0.6) * (1 - ease.inOutSine(seg(t, L + 4.6, end)));
-      for (const h of logo.pieces) h.visible = false;
-      traceLogo(extras, logo, t, L + 2.7, 0.6, L + 8.6, false);
-      return { env: ease.inOutSine(seg(t, L + 4.4, L + 6.2)), floor: t > L + 6.0, haloMul: seg(t, L + 7, L + 8), pulseOff: true };
-    },
-  },
-  {
-    id: 'earthPortal',
-    name: 'Through the sign',
-    blurb: "At the facade, the frame of the real ENET'COM sign lights up. You rush forward with light streaks, fly into the sign and through it like a portal into darkness, where giant light lines draw the logo 360° around you before it gathers in front.",
-    T: { pulse: [0, 0.01], orbit: [PANO_LEN + 2.4, PANO_LEN + 8.1], turns: 2.2, zipIn: [PANO_LEN + 8.1, PANO_LEN + 8.7], sweep: [PANO_LEN + 8.7, PANO_LEN + 9.7], shift: PANO_LEN + 2.7 },
-    apply(t, { logo, extras, time }) {
-      const P = extras.pano;
-      const L = PANO_LEN;
-      const dt = L + 1.7;
-      const end = L + 2.42;
-      earthCommon(t, P, L, end);
-      const u = P.mat.uniforms;
-      u.uTime.value = time;
-      u.uFrame.value = seg(t, L + 0.05, L + 0.7);
-      u.uZoom.value = Math.exp(Math.log(18) * ease.inCubic(seg(t, L + 0.7, L + 2.4)));
-      u.uStreak.value = seg(t, L + 0.9, L + 1.8);
-      u.uPortal.value = seg(t, L + 1.4, L + 2.15);
-      u.uOpacity.value = Math.min(1, t / 0.6);
-      const F = extras.dive && extras.dive.flash;
-      if (F) {
-        const fl = seg(t, L + 2.2, L + 2.4) * (1 - seg(t, L + 2.45, L + 3.3)) * 0.85;
-        F.visible = fl > 0.001;
-        F.material.opacity = fl;
-      }
-      const o = extras.outlines;
-      const ou = o.material.uniforms;
-      o.visible = t > 0.7 + dt && t < 7.2 + dt;
-      ou.uT.value = t;
-      ou.uOff.value = -1.9 + dt;
-      ou.uWrap.value = 1 - ease.inOutCubic(seg(t, 4.3 + dt, 5.7 + dt));
-      ou.uSpin.value = -0.6 * (1 - ease.outCubic(seg(t, 0.7 + dt, 5.0 + dt)));
-      ou.uFade.value = 1 - ease.inOutSine(seg(t, 6.3 + dt, 7.2 + dt)) * 0.999;
-      logo.pieces.forEach((h) => {
-        const s = seg(t, 5.55 + dt + order(h) * 0.5, 6.15 + dt + order(h) * 0.5);
-        h.visible = s > 0;
-        h.scale.set(1, 1, Math.max(0.001, ease.outBack(s, 1.6)));
-      });
-      return { env: t < end ? 0 : ease.inOutSine(seg(t, 4.2 + dt, 5.8 + dt)), floor: t > 4.6 + dt, haloMul: seg(t, 5.6 + dt, 6.6 + dt), pulseOff: true };
     },
   },
 ];
