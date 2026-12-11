@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>IEEE ENET'Com SB · Immersive Booth</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div id="loader">
+    <img src="assets/logo/logo-white.svg" alt="IEEE ENET'Com Student Branch">
+    <div class="track"><div id="loader-bar"></div></div>
+  </div>
+
+  <div id="lab">
+    <div class="lab-title">Design lab</div>
+    <div class="lab-label">Logo animation</div>
+    <div class="row" data-row="logo"></div>
+    <p class="blurb"></p>
+    <div class="lab-label">Theme</div>
+    <div class="row" data-row="theme"></div>
+  </div>
+
+  <div id="chrome">
+    <div class="help">
+      <span>Drag to look around</span>
+      <span>Click to select</span>
+      <span><kbd>Space</kbd> skip intro</span>
+      <span><kbd>R</kbd> replay</span>
+      <span><kbd>T</kbd> theme</span>
+    </div>
+    <div class="actions">
+      <button id="btn-gaze" class="ghost" title="Test the headset gaze selection with the mouse (G)">Gaze test</button>
+      <button id="btn-replay" class="ghost">Replay intro</button>
+      <div class="vr-wrap">
+        <button id="btn-vr" class="primary">Enter VR</button>
+        <small id="vr-note"></small>
+        <small class="credit">Map data © OpenStreetMap contributors</small>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

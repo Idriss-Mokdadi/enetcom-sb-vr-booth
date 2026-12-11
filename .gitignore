@@ -1,0 +1,9 @@
+Earth Studio/
+node_modules/
+tools/
+.claude/
+fit.html
+js/fit-editor.js
+assets/dive/flight360_master.mp4
+assets/dive/endmask_preview.png
+*.esp
