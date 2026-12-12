@@ -10,6 +10,8 @@ function isShown(o) {
   return true;
 }
 
+const GAZE_UP = 0.14;
+
 export class Input {
   constructor({ renderer, camera, scene, dom }) {
     this.renderer = renderer;
@@ -72,7 +74,7 @@ export class Input {
     const fill = new THREE.Mesh(new THREE.RingGeometry(0.0088, 0.0135, 48), fillMat);
     for (const m of [dot, ring, fill]) m.renderOrder = 100;
     g.add(ring, fill, dot);
-    g.position.z = -2;
+    g.position.set(0, Math.sin(GAZE_UP) * 2, -Math.cos(GAZE_UP) * 2);
     g.scale.setScalar(2);
     g.visible = false;
     this.camera.add(g);
@@ -230,7 +232,7 @@ export class Input {
     let progress = 0;
     if (useGaze) {
       cam.getWorldPosition(this._o);
-      cam.getWorldDirection(this._d);
+      this._d.set(0, Math.sin(GAZE_UP), -Math.cos(GAZE_UP)).transformDirection(cam.matrixWorld);
       const hit = this.cast(this._o, this._d, this.locked);
       const h = hit ? hit.handler : null;
       if (h) hovered.add(h);
@@ -256,7 +258,7 @@ export class Input {
         }
       }
       const d = hit ? Math.max(0.4, Math.min(8, hit.distance - 0.02)) : 2.2;
-      ret.g.position.z = -d;
+      ret.g.position.set(0, Math.sin(GAZE_UP) * d, -Math.cos(GAZE_UP) * d);
       ret.g.scale.setScalar(d);
       ret.fill.material.uniforms.uProgress.value = progress;
       ret.ring.material.opacity = h ? 0.85 : 0.3;

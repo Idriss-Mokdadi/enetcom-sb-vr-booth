@@ -206,17 +206,8 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
   const splat = new Splat();
   splat.driven = true;
   splat.attach(camera);
-  const btn = makeRestartButton();
-  world.add(btn.group);
   const sign = makeSignArt();
   world.add(sign.mesh);
-  input.add(btn.plate, {
-    always: true,
-    dwell: 1.4,
-    onHover: (h) => (btn.hover = h),
-    onProgress: (p) => (btn.progress = p),
-    onSelect: () => onRestart(),
-  });
 
   const roam = { side: 0, from: new V(), to: new V(), t: 1, dur: 2.4, dir: 0, nextAt: 0, perfEnd: -1, flip: 0, s: SIDE_S };
   const st = { on: false, post: false, idx: 0, last: -1, turn: 0, turnT: 0, lean: 0, hideAt: -1, idleAt: -1, chatAt: 0, yaw: 0, hintAt: -1, xr: false };
@@ -517,19 +508,6 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
           m.say(hintLine());
           st.hideAt = st.idleAt = m.time + 6;
         }
-      }
-      btn.group.visible = o.xr;
-      if (o.xr) {
-        const d = angleDelta(btn.yaw, o.camYaw);
-        if (Math.abs(d) > 0.5) btn.yaw += d * (1 - Math.exp(-2.5 * dt));
-        world.worldToLocal(camera.getWorldPosition(tmp));
-        btn.group.position.set(tmp.x, 0, tmp.z);
-        btn.group.rotation.y = btn.yaw;
-        btn.plate.position.set(-0.52, tmp.y + 0.36, -1.25);
-        btn.plate.rotation.set(-0.27, 0.395, 0, 'YXZ');
-        btn.plate.scale.setScalar(damp(btn.plate.scale.x, btn.hover ? 1.08 : 1, 12, dt));
-        btn.bar.scale.x = Math.max(0.001, btn.progress);
-        btn.bar.visible = btn.progress > 0;
       }
     },
   };

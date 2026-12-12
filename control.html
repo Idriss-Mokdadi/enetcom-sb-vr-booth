@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IEEE ENET'Com SB · Booth remote</title>
+  <style>
+    :root { color-scheme: dark; --bg:#06101f; --panel:#0c1d37; --line:#1d3a64; --text:#eef5ff; --dim:#8fb0d6; --orange:#ff7a1a; --blue:#2a6fb5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.4 system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+    h1 { font-size: 20px; margin: 0; }
+    h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .status { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #555; flex: none; }
+    .dot.on { background: #3ddc84; box-shadow: 0 0 10px #3ddc84; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wide { grid-column: 1 / -1; }
+    button { font: inherit; color: var(--text); background: #14305a; border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; cursor: pointer; }
+    button:hover { border-color: var(--blue); }
+    button.on { background: var(--orange); border-color: var(--orange); color: #1a0d00; font-weight: 600; }
+    button.primary { background: var(--blue); border-color: var(--blue); }
+    input { font: inherit; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #071429; color: var(--text); }
+    .row { display: flex; gap: 8px; }
+    .row input { flex: 1; }
+    small, .note { color: var(--dim); font-size: 13px; }
+    code { word-break: break-all; color: #cfe3ff; }
+    #sent { min-height: 1.4em; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card status">
+    <span id="dot" class="dot"></span>
+    <div>
+      <h1>Booth remote</h1>
+      <div id="booth-state" class="note">Not connected</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Connection</h2>
+    <div class="row">
+      <input id="topic" placeholder="Secret topic (paste it here)" autocomplete="off" spellcheck="false">
+      <button id="connect" class="primary">Connect</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="new-topic">Make a new secret topic</button>
+    </div>
+    <p class="note" style="margin:12px 0 0">
+      Open this link once on the Quest browser (it is saved there after that):<br>
+      <code id="booth-link">-</code>
+    </p>
+    <p class="note" style="margin:8px 0 0">Anyone who has the topic can control the booth. Do not share it publicly.</p>
+  </div>
+
+  <div class="card">
+    <h2>Presentation</h2>
+    <div class="grid">
+      <button class="wide" data-cmd="restart">Restart presentation</button>
+      <button data-cmd="replay">Replay intro</button>
+      <button data-cmd="skip">Skip intro</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Theme</h2>
+    <div class="grid">
+      <button data-theme="night">Night</button>
+      <button data-theme="dawn">Dawn</button>
+      <button data-theme="studio">Studio (light)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Gaze test (mouse selects like a headset gaze)</h2>
+    <div class="grid">
+      <button data-gaze="true">On</button>
+      <button data-gaze="false">Off</button>
+    </div>
+  </div>
+
+  <p id="sent" class="note"></p>
+</main>
+<script src="js/control.js"></script>
+</body>
+</html>

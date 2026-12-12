@@ -3,11 +3,10 @@ import { canvasTexture, glowTexture } from './textures.js';
 import { ease, damp, lerp, clamp } from './util.js';
 
 export const CAT_STYLES = [
-  { id: 'tv', label: 'Big TV' },
   { id: 'cinema', label: 'Curved cinema' },
 ];
 
-export const STYLE_GAP = { tv: 0.5, cinema: 0.66 };
+export const STYLE_GAP = { cinema: 0.66 };
 
 const Y = 1.55;
 const TAU = Math.PI * 2;
@@ -65,217 +64,8 @@ class Loop {
   }
 }
 
-function dotsRow(k, n, y, col) {
-  const g = new THREE.Group();
-  const geo = k.T(new THREE.CircleGeometry(0.018, 16));
-  const mats = [];
-  const gap = 0.07;
-  for (let i = 0; i < n; i++) {
-    const m = k.T(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, toneMapped: false }));
-    const d = new THREE.Mesh(geo, m);
-    d.position.set((i - (n - 1) / 2) * gap, y, 0);
-    g.add(d);
-    mats.push(m);
-  }
-  const white = new THREE.Color(0xffffff);
-  return {
-    g,
-    set(i, dt) {
-      mats.forEach((m, j) => {
-        const on = j === i ? 1 : 0;
-        m.userData.v = damp(m.userData.v || 0, on, 8, dt);
-        m.color.copy(white).lerp(col, m.userData.v);
-        m.opacity = 0.3 + 0.7 * m.userData.v;
-      });
-    },
-  };
-}
-
-function bend(geo, rc) {
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    p.setZ(i, p.getZ(i) + (x * x) / (2 * rc));
-  }
-  geo.computeVertexNormals();
-  geo.computeBoundingSphere();
-  return geo;
-}
-
 let roundTex;
-function roundedMask() {
-  if (roundTex) return roundTex;
-  roundTex = canvasTexture(512, 288, (g, w, h) => {
-    g.fillStyle = '#000';
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = '#fff';
-    g.beginPath();
-    g.roundRect(3, 3, w - 6, h - 6, 16);
-    g.fill();
-  });
-  return roundTex;
-}
-
 let sheenTex;
-function sheenTexture() {
-  if (sheenTex) return sheenTex;
-  sheenTex = canvasTexture(512, 128, (g, w, h) => {
-    const l = g.createLinearGradient(0, 0, w, 0);
-    l.addColorStop(0, 'rgba(255,255,255,0)');
-    l.addColorStop(0.42, 'rgba(255,255,255,0)');
-    l.addColorStop(0.5, 'rgba(255,255,255,0.55)');
-    l.addColorStop(0.56, 'rgba(255,255,255,0.08)');
-    l.addColorStop(0.62, 'rgba(255,255,255,0)');
-    l.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = l;
-    g.fillRect(0, 0, w, h);
-  });
-  sheenTex.wrapS = THREE.ClampToEdgeWrapping;
-  return sheenTex;
-}
-
-const avgCache = new WeakMap();
-function averageColor(tex, fallback) {
-  const img = tex.image;
-  if (!img) return fallback.clone();
-  if (avgCache.has(img)) return avgCache.get(img).clone();
-  const c = document.createElement('canvas');
-  c.width = c.height = 8;
-  const g = c.getContext('2d');
-  let col = fallback.clone();
-  try {
-    g.drawImage(img, 0, 0, 8, 8);
-    const d = g.getImageData(0, 0, 8, 8).data;
-    let r = 0;
-    let gg = 0;
-    let b = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      r += d[i];
-      gg += d[i + 1];
-      b += d[i + 2];
-    }
-    col = new THREE.Color().setRGB(r / 64 / 255, gg / 64 / 255, b / 64 / 255, THREE.SRGBColorSpace);
-    const hsl = {};
-    col.getHSL(hsl);
-    col.setHSL(hsl.h, Math.min(1, hsl.s * 1.6 + 0.15), 0.55);
-  } catch (e) {}
-  avgCache.set(img, col);
-  return col.clone();
-}
-
-function bigTV(ctx) {
-  const k = kit(ctx);
-  const W = 2.7;
-  const H = W / (16 / 9);
-  const A = W / H;
-  const CY = 1.62;
-  const RC = 3.2;
-  const n = ctx.photos.length;
-  const tv = new THREE.Group();
-  tv.position.set(0, CY, 0);
-  k.root.add(tv);
-  const bodyMat = k.T(new THREE.MeshPhysicalMaterial({ color: 0x0b111b, roughness: 0.28, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.1, emissive: ctx.col, emissiveIntensity: 0 }));
-  const body = new THREE.Mesh(k.T(bend(new THREE.BoxGeometry(W + 0.07, H + 0.07, 0.05, 64, 1, 1), RC)), bodyMat);
-  body.position.z = -0.03;
-  const back = new THREE.Mesh(k.T(bend(new THREE.BoxGeometry(W * 0.7, H * 0.62, 0.09, 40, 1, 1), RC)), bodyMat);
-  back.position.z = -0.09;
-  const edgeMat = k.T(new THREE.MeshStandardMaterial({ color: 0xaab6c6, roughness: 0.2, metalness: 1 }));
-  const lip = new THREE.Mesh(k.T(bend(new THREE.BoxGeometry(W + 0.075, 0.012, 0.055, 64, 1, 1), RC)), edgeMat);
-  lip.position.set(0, -(H + 0.07) / 2, -0.03);
-  const amb = k.glow(W * 1.75, H * 2.3, ctx.col, 0.45);
-  amb.position.z = -0.2;
-  const ambCol = ctx.col.clone();
-  const ambTarget = ctx.col.clone();
-  const sgeo = k.T(bend(new THREE.PlaneGeometry(W, H, 64, 1), RC));
-  const mask = roundedMask();
-  const mats = [k.photoMat({ alphaMap: mask }), k.photoMat({ alphaMap: mask, opacity: 0 })];
-  const planes = mats.map((m, i) => {
-    const p = new THREE.Mesh(sgeo, m);
-    p.position.z = 0.002 + i * 0.002;
-    p.renderOrder = 1 + i;
-    return p;
-  });
-  const sheenMat = k.T(new THREE.MeshBasicMaterial({ map: sheenTexture(), alphaMap: mask, transparent: true, opacity: 0.0, blending: ADD, depthWrite: false, toneMapped: false }));
-  const sheen = new THREE.Mesh(sgeo, sheenMat);
-  sheen.position.z = 0.008;
-  sheen.renderOrder = 4;
-  const ledMat = k.T(new THREE.MeshBasicMaterial({ color: ctx.col, toneMapped: false }));
-  const led = new THREE.Mesh(k.T(new THREE.CircleGeometry(0.008, 12)), ledMat);
-  led.position.set(W / 2 - 0.08, -(H + 0.07) / 2 + 0.018, 0.0);
-  const brand = new THREE.Mesh(
-    k.T(new THREE.PlaneGeometry(0.34, 0.034)),
-    k.T(new THREE.MeshBasicMaterial({
-      map: k.T(canvasTexture(512, 52, (g, w) => {
-        g.font = '700 30px Montserrat';
-        g.textAlign = 'center';
-        g.fillStyle = 'rgba(200,214,232,0.75)';
-        if ('letterSpacing' in g) g.letterSpacing = '9px';
-        g.fillText("ENET'COM SB", w / 2, 38);
-      })),
-      transparent: true, toneMapped: false, depthWrite: false,
-    }))
-  );
-  brand.position.set(0, -(H + 0.07) / 2 + 0.018, 0.0);
-  const dots = dotsRow(k, Math.min(n, 12), -(H / 2) - 0.14, ctx.col);
-  tv.add(amb, back, body, lip, ...planes, sheen, led, brand, dots.g);
-  const loop = new Loop(n, 4.6);
-  const kb = [{ t: 0, px: 0.6, py: -0.3 }, { t: 0, px: -0.5, py: 0.4 }];
-  let front = 0;
-  let fade = 1;
-  let sweep = 0;
-  const onTex = (t) => ambTarget.copy(averageColor(t, ctx.col)).lerp(ctx.col, 0.25);
-  k.show(mats[0], 0, 'a', A, onTex);
-  if (n > 1) ctx.tex(1, 'b');
-  let hover = 0;
-  const bx = W / 2 - 0.17;
-  return {
-    root: k.root,
-    openAt: new THREE.Vector3(bx, CY - H / 2 + 0.17, (bx * bx) / (2 * RC) + 0.03),
-    hit: planes[1],
-    hits: [planes[1], body],
-    current: () => loop.i,
-    hover: (h) => (hover = h ? 1 : 0),
-    update(dt, t, paused) {
-      if (loop.tick(dt, paused)) {
-        const back2 = 1 - front;
-        k.show(mats[back2], loop.i, back2 ? 'b' : 'a', A, onTex);
-        ctx.tex((loop.i + 1) % n, front ? 'b' : 'a');
-        kb[back2] = { t: 0, px: (Math.random() * 2 - 1) * 0.8, py: (Math.random() * 2 - 1) * 0.8 };
-        planes[back2].position.z = 0.006;
-        planes[front].position.z = 0.002;
-        planes[back2].renderOrder = 2;
-        planes[front].renderOrder = 1;
-        front = back2;
-        fade = 0;
-        sweep = 0;
-      }
-      fade = Math.min(1, fade + dt / 1.0);
-      mats[front].opacity = ease.inOutSine(fade);
-      mats[1 - front].opacity = fade >= 1 ? 0 : 1;
-      for (let i = 0; i < 2; i++) {
-        if (!paused) kb[i].t += dt;
-        const m = mats[i].map;
-        if (m && mats[i].userData.want != null) {
-          const p = clamp(kb[i].t / 5.6);
-          cover(m, ctx.photos[mats[i].userData.want].aspect, A, 1 + 0.12 * p, kb[i].px * p, kb[i].py * p);
-        }
-      }
-      sweep = Math.min(1.4, sweep + dt / 1.3);
-      sheenTex.offset.x = lerp(0.75, -0.75, Math.min(1, sweep));
-      sheenMat.opacity = sweep < 1 ? 0.5 * Math.sin(Math.PI * sweep) : 0;
-      ambCol.lerp(ambTarget, 1 - Math.exp(-2.5 * dt));
-      amb.material.color.copy(ambCol);
-      this.h = damp(this.h || 0, hover, 10, dt);
-      bodyMat.emissiveIntensity = 0.35 * this.h;
-      amb.material.opacity = 0.42 + 0.25 * this.h + 0.05 * Math.sin(t * 1.7);
-      tv.position.y = CY + Math.sin(t * 0.8) * 0.012;
-      ledMat.color.copy(ctx.col).multiplyScalar(0.7 + 0.3 * Math.sin(t * 3));
-      dots.set(loop.i, dt);
-    },
-    dispose: k.dispose,
-  };
-}
-
 function filmMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true,
@@ -458,7 +248,7 @@ function cinema(ctx, R) {
   };
 }
 
-const BUILDERS = { tv: bigTV, cinema };
+const BUILDERS = { cinema };
 
 export function buildCategoryDisplay(style, ctx, R) {
   return BUILDERS[style](ctx, R);

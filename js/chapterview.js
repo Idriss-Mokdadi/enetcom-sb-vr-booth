@@ -125,9 +125,7 @@ export class ChapterView extends Gallery {
     this.displays = [];
     this.viewer = null;
     this.texSets = [];
-    const q = new URLSearchParams(location.search).get('cat');
-    const saved = q || localStorage.getItem('catStyle');
-    this.style = CAT_STYLES.some((s) => s.id === saved) ? saved : 'tv';
+    this.style = 'cinema';
   }
 
   setStyle(id) {

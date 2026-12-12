@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chair mascot · IEEE ENET'Com SB booth</title>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <style>
+    @font-face { font-family: 'Montserrat'; src: url('vendor/fonts/montserrat-800.woff2') format('woff2'); font-weight: 800; }
+    html, body { margin: 0; height: 100%; background: #06122a; overflow: hidden; font-family: 'Montserrat', system-ui, sans-serif; color: #e9eef4; }
+    canvas { display: block; cursor: grab; }
+    #ui { position: fixed; top: 14px; left: 14px; display: flex; gap: 6px; align-items: center; }
+    #ui b { font-weight: 800; letter-spacing: .08em; font-size: 14px; margin-right: 8px; }
+    button { font: 700 11px 'Montserrat'; color: #fff; background: rgba(95,176,232,.15); border: 1px solid rgba(95,176,232,.35); padding: 8px 10px; cursor: pointer; }
+    button:hover, button.on { background: #e85d00; }
+  </style>
+</head>
+<body>
+  <div id="ui"><b>CHAIR · Ayoub Kallel</b><button data-s="ghibli">Ghibli</button><button data-s="anime">Anime</button><button data-v="front">Front</button><button data-v="three">3/4</button><button data-v="side">Side</button><button data-v="back">Back</button><button id="w">Wave</button></div>
+  <script type="module" src="js/chair-lab.js"></script>
+</body>
+</html>
