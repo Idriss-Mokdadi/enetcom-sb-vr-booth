@@ -243,7 +243,7 @@ export class Input {
         this.gaze.t = 0;
         this.gaze.consumed = h !== null && h === this.gaze.blocked;
       }
-      if (h && !this.gaze.consumed) {
+      if (h && !this.gaze.consumed && !h.noDwell) {
         this.gaze.t += dt;
         progress = Math.min(1, this.gaze.t / (h.dwell || 1.2));
         if (progress >= 1) {

@@ -227,8 +227,10 @@ function bigTV(ctx) {
   k.show(mats[0], 0, 'a', A, onTex);
   if (n > 1) ctx.tex(1, 'b');
   let hover = 0;
+  const bx = W / 2 - 0.17;
   return {
     root: k.root,
+    openAt: new THREE.Vector3(bx, CY - H / 2 + 0.17, (bx * bx) / (2 * RC) + 0.03),
     hit: planes[1],
     hits: [planes[1], body],
     current: () => loop.i,
@@ -422,6 +424,7 @@ function cinema(ctx, R) {
   let cur = 0;
   return {
     root: k.root,
+    openAt: new THREE.Vector3(0, CY - SH / 2 - 0.13, 0.02),
     hit: strip,
     hits: [strip],
     current: () => cur,

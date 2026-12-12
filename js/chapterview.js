@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PHOTOS } from './photos.generated.js';
-import { panelTexture, chamferFrameGeometry } from './ui.js';
+import { panelTexture, chamferFrameGeometry, progressRingMaterial } from './ui.js';
 import { disposeTexture, canvasTexture, setSpacing } from './textures.js';
 import { damp, lerp } from './util.js';
 import { ease } from './util.js';
@@ -15,6 +15,73 @@ const CELL = 0.84;
 const LOCAL_EYE = new THREE.Vector3(0, 1.6, 0);
 const LAYOUTS = { 1: [40], 2: [-42, 42], 3: [-42, 42, 180], 4: [-45, 45, 135, -135], 5: [-40, 40, 110, -110, 180], 6: [-32, 32, 92, -92, 152, -152] };
 const slotAngle = (n, i) => (LAYOUTS[Math.min(6, n)] || LAYOUTS[6])[i % Math.min(6, n)];
+
+const iconCache = {};
+function iconTexture(kind) {
+  if (iconCache[kind]) return iconCache[kind];
+  iconCache[kind] = canvasTexture(256, 256, (g, w) => {
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 16;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    const c = w / 2;
+    if (kind === 'close') {
+      g.beginPath();
+      g.moveTo(c - 48, c - 48);
+      g.lineTo(c + 48, c + 48);
+      g.moveTo(c + 48, c - 48);
+      g.lineTo(c - 48, c + 48);
+      g.stroke();
+      return;
+    }
+    const a = 62;
+    const t = 34;
+    g.beginPath();
+    for (const [sx, sy] of [[1, -1], [-1, 1], [1, 1], [-1, -1]]) {
+      g.moveTo(c + sx * a, c + sy * (a - t));
+      g.lineTo(c + sx * a, c + sy * a);
+      g.lineTo(c + sx * (a - t), c + sy * a);
+    }
+    g.stroke();
+  });
+  return iconCache[kind];
+}
+
+function makeButton(kind, r = 0.1) {
+  const g = new THREE.Group();
+  const discMat = new THREE.MeshBasicMaterial({ color: 0x0b2142, transparent: true, opacity: 0.88, toneMapped: false, depthWrite: false });
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 40), discMat);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0x9fc2e6, transparent: true, opacity: 0.7, toneMapped: false, depthWrite: false });
+  const edge = new THREE.Mesh(new THREE.RingGeometry(r * 0.94, r, 48), edgeMat);
+  const ringMat = progressRingMaterial(0xff7a1a);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.94, r * 1.16, 48), ringMat);
+  const iconMat = new THREE.MeshBasicMaterial({ map: iconTexture(kind), transparent: true, toneMapped: false, depthWrite: false });
+  const icon = new THREE.Mesh(new THREE.PlaneGeometry(r * 1.2, r * 1.2), iconMat);
+  edge.position.z = 0.002;
+  ring.position.z = 0.003;
+  icon.position.z = 0.004;
+  for (const m of [disc, edge, ring, icon]) m.renderOrder = 8;
+  const hit = new THREE.Mesh(new THREE.CircleGeometry(r * 1.35, 24), new THREE.MeshBasicMaterial({ visible: false }));
+  g.add(disc, edge, ring, icon, hit);
+  const btn = {
+    g, hit, hover: 0, hovered: false,
+    progress: (p) => (ringMat.uniforms.uProgress.value = p),
+    update(dt) {
+      btn.hover = damp(btn.hover, btn.hovered ? 1 : 0, 12, dt);
+      g.scale.setScalar(1 + 0.18 * btn.hover);
+      edgeMat.color.set(btn.hovered ? 0xff8a2a : 0x9fc2e6);
+      discMat.opacity = 0.88 + 0.1 * btn.hover;
+    },
+    dispose() {
+      for (const m of [disc, edge, ring, icon, hit]) {
+        m.geometry.dispose();
+        if (m.material !== iconMat) m.material.dispose();
+      }
+      iconMat.dispose();
+    },
+  };
+  return btn;
+}
 
 function captionTexture(text, hex) {
   return canvasTexture(1024, 96, (g, w) => {
@@ -136,6 +203,7 @@ export class ChapterView extends Gallery {
     for (const mesh of d.hits || [d.hit]) {
       const h = {
         enabled: false,
+        noDwell: true,
         dwell: 1.5,
         onHover: (on) => {
           d.hoverN = Math.max(0, d.hoverN + (on ? 1 : -1));
@@ -145,6 +213,25 @@ export class ChapterView extends Gallery {
       };
       this.input.add(mesh, h);
       d.handlers.push({ mesh, h });
+    }
+    if (d.openAt) {
+      const btn = makeButton('open');
+      btn.g.position.copy(d.openAt);
+      root.add(btn.g);
+      const h = {
+        enabled: false,
+        dwell: 1.2,
+        onHover: (on) => {
+          btn.hovered = on;
+          d.hoverN = Math.max(0, d.hoverN + (on ? 1 : -1));
+          d.hover(d.hoverN > 0);
+        },
+        onProgress: (p) => btn.progress(p),
+        onSelect: () => this.openViewer(d),
+      };
+      this.input.add(btn.hit, h);
+      d.handlers.push({ mesh: btn.hit, h });
+      d.openBtn = btn;
     }
     const start = fromPos.clone();
     const ctrl = new THREE.Vector3().addVectors(fromPos, target).multiplyScalar(0.5);
@@ -204,8 +291,16 @@ export class ChapterView extends Gallery {
       mat.color.set(0xffffff);
       mat.needsUpdate = true;
     });
-    v.h = { dwell: 1.0, onSelect: () => this.closeViewer() };
+    v.h = { noDwell: true, dwell: 1.0, onSelect: () => this.closeViewer() };
     this.input.add(mesh, v.h);
+    const close = makeButton('close', 0.075);
+    close.g.position.set(W / 2 - 0.02, H / 2 - 0.02, 0.02);
+    for (const o of close.g.children) if (o.material) o.material.depthTest = false;
+    close.g.traverse((o) => (o.renderOrder = 33));
+    g.add(close.g);
+    v.close = close;
+    v.ch = { dwell: 1.0, onHover: (on) => (close.hovered = on), onProgress: (p) => close.progress(p), onSelect: () => this.closeViewer() };
+    this.input.add(close.hit, v.ch);
     if (this.onPhotoOpen) this.onPhotoOpen();
   }
 
@@ -216,6 +311,7 @@ export class ChapterView extends Gallery {
     if (this.focused === v) this.focused = null;
     v.d.paused = false;
     this.input.remove(v.mesh);
+    this.input.remove(v.close.hit);
     v.alive = false;
     const end = () => {
       this.group.remove(v.g);
@@ -223,6 +319,7 @@ export class ChapterView extends Gallery {
       v.fmat.dispose();
       v.geo.dispose();
       v.fgeo.dispose();
+      v.close.dispose();
       disposeTexture(v.tex);
     };
     if (fast) return end();
@@ -360,6 +457,7 @@ export class ChapterView extends Gallery {
       const end = () => {
         this.group.remove(d.root);
         d.dispose();
+        if (d.openBtn) d.openBtn.dispose();
       };
       if (animate) {
         const s0 = d.root.scale.x;
@@ -421,6 +519,8 @@ export class ChapterView extends Gallery {
     for (const d of this.displays) {
       if (d.dead) continue;
       d.update(dt, this.time, d.paused);
+      if (this.viewer && this.viewer.d === d) this.viewer.close.update(dt);
+      if (d.openBtn) d.openBtn.update(dt);
       const c = d.cap;
       const ev = d.ctx.photos[d.current()]?.event || '';
       c.want = ev;
