@@ -83,13 +83,13 @@ export function createTrail(curve, { segments = 360, width = 0.07, length = 0.32
   return mesh;
 }
 
-export function createTrack(curve, { segments = 300, width = 0.022 } = {}) {
+export function createTrack(curve, { segments = 300, width = 0.022, ends = 0.035 } = {}) {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
-    uniforms: { uReveal: { value: 0 }, uTime: { value: 0 }, uOpacity: { value: 1 }, uWidth: { value: width }, uActive: { value: -1 }, uBase: { value: new THREE.Vector3(0.32, 0.62, 0.95) } },
+    uniforms: { uReveal: { value: 0 }, uTime: { value: 0 }, uOpacity: { value: 1 }, uWidth: { value: width }, uActive: { value: -1 }, uBase: { value: new THREE.Vector3(0.32, 0.62, 0.95) }, uGaps: { value: Array.from({ length: 8 }, () => new THREE.Vector2(-9, 0)) }, uEnds: { value: ends } },
     vertexShader: /* glsl */ `
       attribute vec3 aSide; attribute float aT; attribute float aEdge;
       uniform float uWidth;
@@ -101,10 +101,13 @@ export function createTrack(curve, { segments = 300, width = 0.022 } = {}) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uReveal, uTime, uOpacity, uActive; uniform vec3 uBase;
+      uniform float uReveal, uTime, uOpacity, uActive, uEnds; uniform vec3 uBase; uniform vec2 uGaps[8];
       varying float vT; varying float vEdge;
       void main(){
         if (vT > uReveal) discard;
+        float cut = 1.0;
+        for (int i = 0; i < 8; i++) cut *= smoothstep(uGaps[i].y, uGaps[i].y * 1.12, abs(vT - uGaps[i].x));
+        if (cut <= 0.001) discard;
         float core = 1.0 - abs(vEdge);
         float line = smoothstep(0.62, 0.9, core);
         float glow = pow(core, 3.0) * 0.28;
@@ -115,8 +118,8 @@ export function createTrack(curve, { segments = 300, width = 0.022 } = {}) {
         vec3 hot = vec3(1.0, 0.48, 0.08);
         vec3 col = base * (line * 0.85 + glow) + hot * ((pulse + act * 0.9) * (line + glow * 0.6) * 1.2 + head * (line + glow) * 2.2);
         float a = clamp(line * 0.8 + glow + (pulse + act) * line + head, 0.0, 1.0);
-        float ends = smoothstep(0.0, 0.035, vT) * smoothstep(1.0, 0.965, vT);
-        gl_FragColor = vec4(col, a * ends * uOpacity);
+        float ends = uEnds > 0.0 ? smoothstep(0.0, uEnds, vT) * smoothstep(1.0, 1.0 - uEnds, vT) : 1.0;
+        gl_FragColor = vec4(col, a * ends * uOpacity * cut);
       }
     `,
   });

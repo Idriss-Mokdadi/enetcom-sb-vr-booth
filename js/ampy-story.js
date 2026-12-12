@@ -11,6 +11,9 @@ const S_SIGN = 0.42;
 const SIDE = new V(-0.8, 0.95, -1.5);
 const SIDE_S = 0.55;
 const SIDE_TURN = 0.5;
+const ROAM_S = 0.46;
+const SPOTS = [new V(-0.98, 1.0, -1.18), new V(0.98, 1.0, -1.18)];
+const PERFORM = ['hello', 'cheer', 'think', 'surprised', 'point', 'cheer', 'hello'];
 const WELCOME = new V(0.3, 0.95, -1.85);
 const FLY = new V(0.38, 1.02, -1.9);
 const NEAR = new V(0, 0.95, -1.1);
@@ -215,8 +218,10 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     onSelect: () => onRestart(),
   });
 
-  const st = { on: false, post: false, idx: 0, last: -1, turn: 0, turnT: 0, lean: 0, hideAt: -1, idleAt: -1, chatAt: 0, yaw: 0 };
-  m.drive = () => ({ turn: st.turn, lean: st.lean });
+  const roam = { side: 0, from: new V(), to: new V(), t: 1, dur: 2.4, dir: 0, nextAt: 0, perfEnd: -1, flip: 0, s: SIDE_S };
+  const st = { on: false, post: false, idx: 0, last: -1, turn: 0, turnT: 0, lean: 0, hideAt: -1, idleAt: -1, chatAt: 0, yaw: 0, hintAt: -1, xr: false };
+  const hintLine = () => (st.xr ? 'Look at a chapter and hold your gaze, or point and pull the trigger!' : 'Click a chapter to open it!');
+  m.drive = () => ({ turn: st.turn + roam.flip, lean: st.lean });
   m.on('splash', () => {}).on('plugged', (a) => a.say('BZZZZT!!'));
 
   const tmp = new V();
@@ -317,6 +322,75 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     sign.reset();
     st.turn = st.turnT = 0;
     st.yaw = 0;
+    roam.t = 1;
+    roam.flip = 0;
+    roam.perfEnd = -1;
+  }
+
+  function flyTo(side, dur = 2.4) {
+    roam.from.copy(m.root.position);
+    roam.to.copy(SPOTS[side]);
+    roam.dir = Math.sign(roam.to.x - roam.from.x) || 1;
+    roam.side = side;
+    roam.quiet = false;
+    roam.t = 0;
+    roam.dur = dur;
+    m.setMood('fly');
+  }
+
+  function roamUpdate(dt, o) {
+    const busy = st.hideAt > 0;
+    if (roam.t < 1) {
+      roam.t = Math.min(1, roam.t + dt / roam.dur);
+      const e = ease.inOutSine(roam.t);
+      const arc = Math.sin(Math.PI * e);
+      m.root.position.lerpVectors(roam.from, roam.to, e);
+      m.root.position.y -= arc * 0.42;
+      m.root.position.z += arc * 0.18;
+      st.turnT = roam.t < 0.82 ? roam.dir * 1.25 : (roam.side ? -SIDE_TURN : SIDE_TURN);
+      st.lean = roam.dir * -0.28 * arc;
+      roam.s = damp(roam.s, ROAM_S, 3, dt);
+      if (roam.quiet) st.turnT = SIDE_TURN;
+      if (roam.t >= 1) {
+        if (!busy && !roam.quiet) {
+          m.setMood(Math.random() < 0.5 ? 'hello' : 'cheer');
+          roam.perfEnd = m.time + 1.8;
+        }
+        roam.quiet = false;
+        roam.nextAt = m.time + 7 + Math.random() * 5;
+      }
+    } else {
+      const t = m.time;
+      const home = SPOTS[roam.side];
+      m.root.position.set(home.x + 0.06 * Math.sin(t * 0.7), home.y + 0.045 * Math.sin(t * 1.13), home.z + 0.04 * Math.sin(t * 0.51));
+      st.turnT = (roam.side ? -SIDE_TURN : SIDE_TURN) + 0.25 * Math.sin(t * 0.4);
+      st.lean = damp(st.lean, 0.05 * Math.sin(t * 0.9), 4, dt);
+      roam.s = damp(roam.s, ROAM_S, 3, dt);
+      if (roam.perfEnd > 0 && t > roam.perfEnd && !busy) {
+        roam.perfEnd = -1;
+        m.setMood('idle');
+      }
+      if (t > roam.nextAt && !busy && roam.perfEnd < 0 && st.idleAt < 0) {
+        const r = Math.random();
+        if (r < 0.4) flyTo(1 - roam.side);
+        else if (r < 0.55) {
+          roam.flipT = 0;
+          m.setMood('cheer');
+          roam.perfEnd = t + 1.6;
+          roam.nextAt = t + 6 + Math.random() * 4;
+        } else {
+          const md = PERFORM[Math.floor(Math.random() * PERFORM.length)];
+          m.setMood(md === 'point' && roam.side ? 'hello' : md);
+          roam.perfEnd = t + 2.2 + Math.random();
+          roam.nextAt = t + 6 + Math.random() * 5;
+        }
+      }
+    }
+    if (roam.flipT != null && roam.flipT < 1) {
+      roam.flipT = Math.min(1, roam.flipT + dt / 1.1);
+      roam.flip = ease.inOutCubic(roam.flipT) * Math.PI * 2;
+    } else roam.flip = 0;
+    m.root.scale.setScalar(roam.s);
   }
 
   return {
@@ -370,11 +444,25 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       st.lean = 0;
       if (skipped) {
         m.setMood('hello');
-        m.say('Pick an event on the timeline to explore it!');
-      } else if (m.mood !== 'cheer') m.setMood('idle');
-      st.hideAt = m.time + 4;
+        m.say(hintLine());
+        st.hintAt = -1;
+      } else {
+        if (m.mood !== 'cheer') m.setMood('idle');
+        st.hintAt = m.time + 3.5;
+      }
+      st.hideAt = m.time + (skipped ? 6 : 3.4);
       st.idleAt = skipped ? m.time + 2.2 : -1;
       st.chatAt = m.time + 25;
+      roam.s = SIDE_S;
+      roam.side = 0;
+      roam.t = 1;
+      roam.nextAt = m.time + (skipped ? 6.5 : 4);
+      roam.from.copy(SIDE);
+      roam.to.copy(SPOTS[0]);
+      roam.dir = -1;
+      roam.t = 0;
+      roam.dur = 1.6;
+      roam.quiet = true;
     },
     event(ev) {
       if (!st.post) return;
@@ -390,6 +478,7 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       st.idleAt = m.time + 4.5;
     },
     update(dt, o) {
+      st.xr = !!o.xr;
       if (st.post) st.yaw += angleDelta(st.yaw, o.camYaw) * (1 - Math.exp(-3 * dt));
       else st.yaw = 0;
       holder.rotation.y = st.yaw;
@@ -404,6 +493,16 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       m.update(dt, camera);
       splat.update(dt);
       if (st.post) {
+        roamUpdate(dt, o);
+        if (st.hintAt > 0 && m.time > st.hintAt) {
+          st.hintAt = -1;
+          if (!o.open) {
+            m.setMood('point');
+            m.say(hintLine());
+            st.hideAt = m.time + 6;
+            st.idleAt = m.time + 2.5;
+          }
+        }
         if (st.hideAt > 0 && m.time > st.hideAt) {
           m.hush();
           st.hideAt = -1;
@@ -415,8 +514,8 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
         if (!o.open && o.idle > 22 && m.time > st.chatAt) {
           st.chatAt = m.time + 30;
           m.setMood('point');
-          m.say('Pick an event on the timeline!');
-          st.hideAt = st.idleAt = m.time + 4;
+          m.say(hintLine());
+          st.hideAt = st.idleAt = m.time + 6;
         }
       }
       btn.group.visible = o.xr;

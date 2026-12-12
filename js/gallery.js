@@ -165,7 +165,7 @@ export class Gallery {
     const worldTarget = camPos.clone().addScaledVector(dir, 1.75);
     const localTarget = this.group.worldToLocal(worldTarget.clone());
     const from = item.g.position.clone();
-    const scaleTo = 1.75 / W;
+    const scaleTo = 1.75 / (item.w || W);
     const look = this.group.worldToLocal(camPos.clone());
     this.setOnTop(item, true);
     this.tweens.to(0.65, (e) => {
