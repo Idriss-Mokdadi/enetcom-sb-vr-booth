@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/SVGLoader.js';
+import { voice } from './audio.js';
 
 export const C = {
   navy: 0x0f2c52, navy2: 0x17427a, ieee: 0x006ca9, orange: 0xe85d00, orangeL: 0xff8a2a, gold: 0xffc15a, white: 0xf4f7fb, ink: 0x081a33
@@ -540,7 +541,7 @@ export class Mascot {
   emit(n) { if (this.events[n]) this.events[n](this); }
   setMood(md) { if (!MOODS[md]) return; this.mood = md; this.mt = 0; this.fired.clear(); if (md !== 'splash') this.bucketEmpty = false; }
   once(k, t, fn) { if (this.mt >= t && !this.fired.has(k)) { this.fired.add(k); fn(); } }
-  say(t) { this.bubble.say(t); }
+  say(t) { voice(t); this.bubble.say(t); }
   hush() { this.bubble.hide(); }
   addTo(scene) { scene.add(this.root); scene.add(this.bubble.mesh); return this; }
   reset() { this.gone = false; this.mover.visible = true; this.setMood('idle'); }

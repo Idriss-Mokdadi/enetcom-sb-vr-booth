@@ -21,6 +21,7 @@ import { canvasTexture } from './textures.js';
 import { remoteTopic, startRemote } from './remote.js';
 import { createPhotoStory } from './photostory.js';
 import { STORY } from './variants.js';
+import { preloadAudio, ambient, setAmbientLevel, chargeSound, chargeDone, stopVoice } from './audio.js';
 
 const ui = {
   loader: document.getElementById('loader'),
@@ -329,12 +330,17 @@ const gateTmp = new THREE.Vector3();
 input.add(gateHit, {
   always: true,
   dwell: 1.8,
-  onProgress: (p) => (gateRing.material.uniforms.uProgress.value = p),
+  onProgress: (p) => {
+    gateRing.material.uniforms.uProgress.value = p;
+    chargeSound(waiting ? p : 0);
+  },
   onSelect: () => {
     if (!waiting) return;
+    chargeDone();
     waiting = false;
     startGate.visible = false;
     startIntro();
+    setAmbientLevel(0.55, 2.5);
   },
 });
 
@@ -344,6 +350,8 @@ function restart() {
 
 function waitForGaze() {
   startIntro();
+  stopVoice();
+  ambient('a1_ambient_intro');
   waiting = true;
   if (!renderer.xr.isPresenting) {
     input.yawT = input.yaw = 0;
@@ -425,6 +433,7 @@ function finishIntro() {
   input.locked = false;
   comet.visible = false;
   introEndTime = time;
+  ambient('a3_ambient_portal', { fade: 3 });
   story.finish(stoppedAt);
 }
 
@@ -505,6 +514,7 @@ const marks = {};
 const mark = (k) => (marks[k] = Math.round(performance.now()));
 async function boot() {
   mark('start');
+  preloadAudio();
   progress(0.08);
   await loadFonts();
   mark('fonts');
