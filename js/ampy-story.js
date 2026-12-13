@@ -482,6 +482,7 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       m.root.getWorldPosition(tmp2);
       m.bubble.width = clamp(tmp.distanceTo(tmp2) * 0.5, 0.5, 1.5);
       m.update(dt, camera);
+      if (o.hidden) m.bubble.mesh.visible = false;
       splat.update(dt);
       if (st.post) {
         roamUpdate(dt, o);

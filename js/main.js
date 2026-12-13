@@ -19,6 +19,7 @@ import { createAmpyStory } from './ampy-story.js';
 import { progressRingMaterial } from './ui.js';
 import { canvasTexture } from './textures.js';
 import { remoteTopic, startRemote } from './remote.js';
+import { createMemories, MEMORY_MODES } from './memories.js';
 
 const ui = {
   loader: document.getElementById('loader'),
@@ -110,7 +111,7 @@ const T = makeT(variant);
 let extras;
 let introEndTime = 0;
 
-let logo, timeline, gallery, trailA, trailB, trailZ, story;
+let logo, timeline, gallery, trailA, trailB, trailZ, story, memories;
 let curveA, curveB, curveZ;
 const comet = new THREE.Group();
 const cometGlow = new THREE.Sprite(registerGlow(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff7a1a, transparent: true, depthWrite: false, toneMapped: false })));
@@ -260,6 +261,7 @@ function applyIntro(t) {
 }
 
 function startIntro() {
+  if (memories) memories.stop();
   waiting = false;
   startGate.visible = false;
   gallery.clearImmediate();
@@ -401,7 +403,9 @@ function buildRestartLogo() {
     dwell: 2.4,
     onProgress: (p) => (ring.material.uniforms.uProgress.value = p),
     onSelect: () => {
-      if (!introPlaying) restart();
+      if (introPlaying || memories.playing) return;
+      if (memories.mode === 'mosaic') memories.play('mosaic', () => restart());
+      else restart();
     },
   });
   restartLogo = { g, mark, hit };
@@ -523,7 +527,12 @@ async function boot() {
   world.add(comet);
   story = await createAmpyStory({ scene, world, camera, input, onRestart: () => restart() });
   buildCurves();
-  input.onLockedSelect = () => !waiting && introT > 0.8 && finishIntro();
+  memories = createMemories({ scene, world, camera, input, getSbPos: () => timeline.nodeWorldPos('sb') });
+  buildMemoryPicker();
+  input.onLockedSelect = () => {
+    if (memories.playing) return memories.skip();
+    return !waiting && introT > 0.8 && finishIntro();
+  };
   input.onActivity = () => (lastActivity = performance.now());
 
   mark('built');
@@ -573,6 +582,9 @@ window.__booth = {
   get gallery() {
     return gallery;
   },
+  get memories() {
+    return memories;
+  },
   finish() {
     frozen = false;
     finishIntro();
@@ -601,7 +613,7 @@ renderer.setAnimationLoop(() => {
   }
   const xr = renderer.xr.isPresenting;
 
-  if (restartLogo) restartLogo.g.visible = !introPlaying;
+  if (restartLogo) restartLogo.g.visible = !introPlaying && !memories.playing;
   if (introPlaying) {
     if (waiting) {
       if (xr) keepGateInView();
@@ -609,8 +621,10 @@ renderer.setAnimationLoop(() => {
       gateLogo.scale.setScalar(k);
     } else if (!frozen) {
       introT += dt;
-      if (introT >= T.end) finishIntro();
-      else applyIntro(introT);
+      if (introT >= T.end) {
+        finishIntro();
+        if (memories.mode === 'travel') memories.play('travel');
+      } else applyIntro(introT);
     }
   } else {
     if (restartLogo) restartLogo.mark.geometry = gateLogo.geometry;
@@ -631,7 +645,9 @@ renderer.setAnimationLoop(() => {
   input.update(dt, xr);
   timeline.update(dt, time);
   if (gallery) gallery.update(dt);
-  story.update(dt, { follow: introPlaying ? 0 : followYaw, camYaw: cameraYawLocal(), xr, intro: introPlaying, idle: (now - lastActivity) / 1000, open: !!gallery.currentId });
+  memories.update(dt, !introPlaying);
+  story.update(dt, {
+    hidden: memories.playing, follow: introPlaying ? 0 : followYaw, camYaw: cameraYawLocal(), xr, intro: introPlaying, idle: (now - lastActivity) / 1000, open: !!gallery.currentId });
   renderer.render(scene, camera);
 });
 
@@ -643,9 +659,58 @@ window.addEventListener('resize', () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'r' || e.key === 'R') restart();
-  if (e.key === ' ' && introPlaying && !waiting) finishIntro();
+  if (e.key === ' ' && memories && memories.playing) memories.skip();
+  else if (e.key === ' ' && introPlaying && !waiting) finishIntro();
+  if (e.key === 'm' || e.key === 'M') playMemory();
   if (e.key === 'g' || e.key === 'G') toggleGaze();
 });
+
+function playMemory() {
+  if (!memories || introPlaying) return;
+  const m = memories.mode;
+  if (m === 'travel' || m === 'mosaic') memories.play(m);
+  else if (m === 'constellation') {
+    memories.update(0, false);
+    input.yawT = Math.PI + world.rotation.y;
+    input.pitchT = 0.22;
+  }
+}
+
+function buildMemoryPicker() {
+  const lab = document.createElement('div');
+  lab.id = 'lab';
+  const blurbs = {
+    travel: 'Plays after the intro: the crowds fly past left and right, year by year, until today lands in the SB planet.',
+    mosaic: 'Plays as the ending (when the restart logo is gazed): the group photos tile into the SB logo, then zoom out.',
+    constellation: 'Behind the visitor: the stars draw "13", each star a group photo. Gaze a star to open it.',
+    off: 'No group photo scene.',
+  };
+  lab.innerHTML = '<div class="lab-title">Group photos</div><div class="row" id="mem-modes"></div><div class="blurb" id="mem-blurb"></div><div class="row"><button class="chip" id="mem-play"><span class="k">M</span>Play now</button></div>';
+  document.body.appendChild(lab);
+  const row = lab.querySelector('#mem-modes');
+  const blurb = lab.querySelector('#mem-blurb');
+  const sync = () => {
+    for (const b of row.children) b.classList.toggle('on', b.dataset.id === memories.mode);
+    blurb.textContent = blurbs[memories.mode];
+  };
+  for (const m of MEMORY_MODES) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.dataset.id = m.id;
+    b.textContent = m.label;
+    b.addEventListener('click', () => {
+      b.blur();
+      memories.setMode(m.id);
+      sync();
+    });
+    row.appendChild(b);
+  }
+  lab.querySelector('#mem-play').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    playMemory();
+  });
+  sync();
+}
 
 let remote = null;
 
