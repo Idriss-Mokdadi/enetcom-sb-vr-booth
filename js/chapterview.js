@@ -103,7 +103,12 @@ const frameWhite = new THREE.Color(0x9fc2e6);
 function titleTexture(text, hex) {
   return canvasTexture(768, 160, (g, w) => {
     g.textAlign = 'center';
-    g.font = '800 70px Montserrat';
+    let size = 70;
+    g.font = `800 ${size}px Montserrat`;
+    while (size > 36 && g.measureText(text).width > w - 48) {
+      size -= 2;
+      g.font = `800 ${size}px Montserrat`;
+    }
     g.fillStyle = theme.current.ui.text;
     g.shadowColor = 'rgba(0,0,0,0.55)';
     g.shadowBlur = 16;
