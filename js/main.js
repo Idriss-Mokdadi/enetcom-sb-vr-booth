@@ -529,7 +529,7 @@ async function boot() {
   world.add(comet);
   story = await createAmpyStory({ scene, world, camera, input, onRestart: () => restart() });
   buildCurves();
-  photos = createPhotoStory({ world, camera, logo, story });
+  photos = createPhotoStory({ world, camera, logo, story, renderer, scene });
   story.setPhoto(photos.enabled);
   input.onLockedSelect = () => {
     return !waiting && introT > 0.8 && finishIntro();

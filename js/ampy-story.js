@@ -462,10 +462,14 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     cameo(on) {
       st.cameo = on ? { to: m.root.position.clone(), s: m.root.scale.x, turn: st.turnT, k: 3 } : null;
     },
-    cameoTo(pos, { turn = 0, scale = S0, k = 3 } = {}) {
+    cameoTo(pos, { turn = 0, scale = S0, k = 3, snap = false, hard = false } = {}) {
       if (!st.cameo) return;
       st.cameo.to.copy(pos);
-      Object.assign(st.cameo, { turn, s: scale, k });
+      Object.assign(st.cameo, { turn, s: scale, k, hard });
+      if (snap) {
+        m.root.position.copy(pos);
+        st.turn = st.turnT = turn;
+      }
     },
     say(mood, line) {
       show();
@@ -501,9 +505,11 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       m.bubble.width = clamp(tmp.distanceTo(tmp2) * 0.5, 0.5, 1.5);
       if (st.cameo) {
         const c = st.cameo;
-        m.root.position.lerp(c.to, 1 - Math.exp(-c.k * dt));
+        if (c.hard) m.root.position.copy(c.to);
+        else m.root.position.lerp(c.to, 1 - Math.exp(-c.k * dt));
         m.root.scale.setScalar(damp(m.root.scale.x, c.s, 3, dt));
         st.turnT = c.turn;
+        if (c.hard) st.turn = c.turn;
         st.lean = damp(st.lean, clamp((c.to.x - m.root.position.x) * -0.4, -0.3, 0.3), 4, dt);
       }
       m.update(dt, camera);

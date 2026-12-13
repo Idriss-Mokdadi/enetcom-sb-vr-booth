@@ -4,69 +4,126 @@ import { canvasTexture } from './textures.js';
 import { ease, seg, lerp, clamp } from './util.js';
 
 const N = GROUPS.length;
-const COLS = 7;
-const ROWS = 5;
+const ROWS = 3;
+const COLS = Math.max(6, Math.ceil(N / ROWS));
 const CELLS = COLS * ROWS;
-const PRINT_H = 1.05;
+const MAX_CELLS = 48;
+const KNOB = 0.24;
+const THICK = 0.035;
+const FLY_SCALE = 0.95;
 const RING_SCALE = 0.4;
-const PAPER = 0xf3efe6;
-const WARM = new THREE.Color(1.0, 0.6, 0.28);
+const RING_R = 1.6;
+const RING_D = 3.2;
+const LOGO_D = 6.4;
+const LOGO_SMALL = 0.55;
+const LOGO_HOME = new THREE.Vector3(0, 1.72, -4.2);
+const UP = new THREE.Vector3(0, 1, 0);
+const PI = Math.PI;
+const TRAVEL = PI;
+const FINAL = 0;
 const V = THREE.Vector3;
-const RING_X = new THREE.Vector3(1, 0, 0);
-const RING_Z = new THREE.Vector3(0, 0, 1);
-
-const HITS = new Set([3, 8, 12, 16, 19]);
-const REGION_ORDER = [
-  ['building', 1], ['title', 0], ['subtitle', 2], ['title', 5], ['building', 0], ['title', 3], ['subtitle', 6],
-  ['title', 7], ['building', 2], ['title', 1], ['subtitle', 0], ['title', 6], ['subtitle', 8], ['title', 2],
-  ['subtitle', 4], ['title', 4], ['subtitle', 1], ['subtitle', 9], ['subtitle', 3], ['subtitle', 7], ['subtitle', 5],
-];
-const SUB_CHUNKS = 10;
 
 function rng(seed) {
   let s = seed;
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-const shardVert = /* glsl */ `
-  attribute vec4 aUv;
-  varying vec2 vUv;
+function edgePath(path, ax, ay, bx, by, sign) {
+  if (!sign) {
+    path.lineTo(bx, by);
+    return;
+  }
+  const dx = bx - ax;
+  const dy = by - ay;
+  const P = (u, v) => [ax + dx * u + dy * sign * v, ay + dy * u - dx * sign * v];
+  const k = KNOB / 0.29;
+  path.lineTo(...P(0.36, 0));
+  path.bezierCurveTo(...P(0.4, 0.02 * k), ...P(0.44, 0.1 * k), ...P(0.39, 0.16 * k));
+  path.bezierCurveTo(...P(0.34, 0.23 * k), ...P(0.42, 0.29 * k), ...P(0.5, 0.29 * k));
+  path.bezierCurveTo(...P(0.58, 0.29 * k), ...P(0.66, 0.23 * k), ...P(0.61, 0.16 * k));
+  path.bezierCurveTo(...P(0.56, 0.1 * k), ...P(0.6, 0.02 * k), ...P(0.64, 0));
+  path.lineTo(bx, by);
+}
+
+function pieceShape(col, row, aspect, hEdge, vEdge) {
+  const w = 0.5;
+  const h = aspect / 2;
+  const top = row < ROWS - 1 ? hEdge[row + 1][col] : 0;
+  const bottom = row > 0 ? -hEdge[row][col] : 0;
+  const right = col < COLS - 1 ? vEdge[row][col + 1] : 0;
+  const left = col > 0 ? -vEdge[row][col] : 0;
+  const path = new THREE.Path();
+  path.moveTo(-w, -h);
+  edgePath(path, -w, -h, w, -h, bottom);
+  edgePath(path, w, -h, w, h, right);
+  edgePath(path, w, h, -w, h, top);
+  edgePath(path, -w, h, -w, -h, left);
+  const pts = path.getSpacedPoints(180).map((p) => new THREE.Vector2(-p.x, p.y));
+  pts.pop();
+  return new THREE.Shape(pts.reverse());
+}
+
+const capVert = /* glsl */ `
+  varying vec2 vXY;
+  varying float vNz;
+  varying vec3 vN;
   void main() {
-    vUv = aUv.xy + uv * aUv.zw;
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+    vXY = position.xy;
+    vNz = normal.z;
+    vN = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
-const shardFrag = /* glsl */ `
-  uniform sampler2D map;
+const capFrag = /* glsl */ `
+  uniform sampler2D uPhoto, uLogo;
+  uniform vec4 uBB, uCrop, uCell, uBox;
   uniform float uSat, uOpacity, uDim;
-  varying vec2 vUv;
+  varying vec2 vXY;
+  varying float vNz;
+  varying vec3 vN;
   void main() {
-    vec4 c = texture2D(map, vUv);
-    float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-    vec3 g = vec3(l) * vec3(0.93, 0.96, 1.0);
-    gl_FragColor = vec4(mix(g, c.rgb, uSat) * uDim, uOpacity);
+    vec3 col;
+    float a = uOpacity;
+    float lit = 0.8 + 0.2 * max(dot(normalize(vN), normalize(vec3(0.25, 0.55, 0.8))), 0.0);
+    if (vNz > 0.5) {
+      vec2 p = (vXY - uBB.xy) / uBB.zw;
+      col = texture2D(uPhoto, uCrop.xy + p * uCrop.zw).rgb;
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(l) * vec3(0.93, 0.96, 1.0), col, uSat) * lit;
+    } else if (vNz < -0.5) {
+      vec2 lp = vec2(uCell.x - vXY.x * uCell.z, uCell.y + vXY.y * uCell.z);
+      vec2 uv = (lp - uBox.xy) / uBox.zw;
+      vec4 L = texture2D(uLogo, clamp(uv, 0.0, 1.0));
+      L *= step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      vec3 logoCol = L.rgb / max(L.a, 0.001);
+      #ifdef TONE_MAPPING
+        logoCol = toneMapping(logoCol);
+      #endif
+      col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, L.a);
+      a *= mix(0.82, 1.0, L.a);
+    } else {
+      col = vec3(0.86, 0.83, 0.77) * lit;
+    }
+    gl_FragColor = vec4(col * uDim, a);
     #include <colorspace_fragment>
   }
 `;
 
-function fillPatch(mat, u) {
+function maskPatch(mat, u) {
   mat.onBeforeCompile = (s) => {
-    s.uniforms.uC = u.uC;
-    s.uniforms.uR = u.uR;
-    s.uniforms.uFlash = u.uFlash;
-    s.uniforms.uEdge = u.uEdge;
+    Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec3 vWPos;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader =
-      'uniform vec3 uC; uniform float uR, uFlash, uEdge; varying vec3 vWPos;\n' +
+      `uniform float uFill[${MAX_CELLS}]; uniform vec4 uBox; uniform vec2 uGrid; uniform mat4 uToRoot; uniform float uGlint; varying vec3 vWPos;\n` +
       s.fragmentShader.replace(
         '#include <dithering_fragment>',
         `{
-          float d = distance(vWPos, uC);
-          float fill = 1.0 - smoothstep(uR - 0.05, uR, d);
+          vec3 lp = (uToRoot * vec4(vWPos, 1.0)).xyz;
+          vec2 g = clamp(floor((lp.xy - uBox.xy) / uBox.zw * uGrid), vec2(0.0), uGrid - 1.0);
+          float f = uFill[int(g.y) * int(uGrid.x) + int(g.x)];
           float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 grey = vec3(l * 0.62 + 0.035) * vec3(0.92, 0.95, 1.0);
-          float band = smoothstep(uR - 0.11, uR - 0.025, d) * (1.0 - smoothstep(uR - 0.025, uR + 0.01, d)) * step(0.001, uR) * uEdge;
-          gl_FragColor.rgb = mix(grey, gl_FragColor.rgb, fill) + band * vec3(1.0, 0.6, 0.28) * 1.6 + uFlash * fill * vec3(1.0, 0.72, 0.45) * 0.55;
+          vec3 grey = vec3(l * 0.6 + 0.035) * vec3(0.92, 0.95, 1.0);
+          gl_FragColor.rgb = mix(grey, gl_FragColor.rgb, f) + uGlint * f * vec3(1.0, 0.75, 0.5) * 0.3;
         }
         #include <dithering_fragment>`
       );
@@ -74,33 +131,22 @@ function fillPatch(mat, u) {
   mat.needsUpdate = true;
 }
 
-function vignetteTexture() {
-  return canvasTexture(256, 256, (g, w, h) => {
-    const r = g.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w * 0.72);
-    r.addColorStop(0, 'rgba(255,170,110,0)');
-    r.addColorStop(0.6, 'rgba(255,150,80,0.35)');
-    r.addColorStop(1, 'rgba(255,236,214,0.95)');
-    g.fillStyle = r;
-    g.fillRect(0, 0, w, h);
-  });
-}
-
 function yearTexture(year) {
   return canvasTexture(512, 160, (g, w, h) => {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = '700 108px Montserrat';
-    if ('letterSpacing' in g) g.letterSpacing = '18px';
-    g.fillStyle = 'rgba(255,196,150,0.95)';
-    g.fillText(String(year), w / 2 + 9, h / 2 + 4);
+    g.font = '600 96px Montserrat';
+    if ('letterSpacing' in g) g.letterSpacing = '16px';
+    g.fillStyle = 'rgba(230,238,248,0.9)';
+    g.fillText(String(year), w / 2 + 8, h / 2 + 4);
   });
 }
 
-export function createPhotoStory({ world, camera, logo, story }) {
+export function createPhotoStory({ world, camera, logo, story, renderer, scene }) {
   const loader = new THREE.TextureLoader();
   const textures = new Array(N);
   let loaded = false;
-  const ready = Promise.all(
+  Promise.all(
     GROUPS.map(
       (it, i) =>
         new Promise((res) =>
@@ -125,20 +171,19 @@ export function createPhotoStory({ world, camera, logo, story }) {
   group.visible = false;
   world.add(group);
 
-  const flash = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.5, 0.5),
-    new THREE.MeshBasicMaterial({ map: vignetteTexture(), transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })
+  const blink = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 20, 12),
+    new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })
   );
-  flash.position.z = -0.12;
-  flash.renderOrder = 9998;
-  flash.visible = false;
-  camera.add(flash);
+  blink.renderOrder = 9999;
+  blink.visible = false;
+  camera.add(blink);
 
-  const dustN = 220;
+  const dustN = 200;
   const dustPos = new Float32Array(dustN * 3);
   const dust = new THREE.Points(
     new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dustPos, 3)),
-    new THREE.PointsMaterial({ color: 0xcfe0f5, size: 0.035, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
+    new THREE.PointsMaterial({ color: 0xcfe0f5, size: 0.03, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
   );
   dust.frustumCulled = false;
   group.add(dust);
@@ -147,305 +192,376 @@ export function createPhotoStory({ world, camera, logo, story }) {
     const r = rng(11);
     for (let i = 0; i < dustN; i++) {
       const a = r() * Math.PI * 2;
-      const rad = lerp(1.6, 6.5, r());
-      dustSeed.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad * 0.6, z: lerp(-30, 2, r()) });
+      const rad = lerp(1.8, 7, r());
+      dustSeed.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad * 0.6, z: lerp(-2, 30, r()) });
     }
   }
 
   const years = [];
-  const yearOf = [];
   GROUPS.forEach((it, i) => {
     if (i === 0 || GROUPS[i - 1].year !== it.year) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4 * (160 / 512)), new THREE.MeshBasicMaterial({ map: yearTexture(it.year), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * (160 / 512)), new THREE.MeshBasicMaterial({ map: yearTexture(it.year), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      m.visible = false;
       group.add(m);
       years.push({ m, first: i });
     }
-    yearOf.push(years.length - 1);
   });
 
   const eye = new V(0, 1.6, 0);
+  const eyeW = new V();
+  const base = { pos: new V(), rotY: 0 };
   const tmp = new V();
   const tmp2 = new V();
-  const q = new THREE.Quaternion();
-  const q2 = new THREE.Quaternion();
-  const m4 = new THREE.Matrix4();
-  const dummy = new THREE.Object3D();
-  const facing = new THREE.Object3D();
+  const tmp3 = new V();
 
-  let prints = [];
-  let regions = [];
+  let logoTex = null;
+  let box = null;
+  let coverage = null;
+  let pieces = [];
   let swapped = [];
+  let maskU = null;
   let sch = null;
   let state = null;
+  let spin = 0;
 
-  function makePrint(i) {
-    const it = GROUPS[i];
-    let H = PRINT_H;
-    let W = (H * it.w) / it.h;
-    if (W > 1.75) {
-      H = (H * 1.75) / W;
-      W = 1.75;
-    }
-    const geo = new THREE.PlaneGeometry(1, 1);
-    const uvs = new Float32Array(CELLS * 4);
-    const home = [];
-    for (let r = 0; r < ROWS; r++)
-      for (let c = 0; c < COLS; c++) {
-        const k = r * COLS + c;
-        uvs.set([c / COLS, r / ROWS, 1 / COLS, 1 / ROWS], k * 4);
-        home.push(new V(((c + 0.5) / COLS - 0.5) * W, ((r + 0.5) / ROWS - 0.5) * H, 0.002));
-      }
-    geo.setAttribute('aUv', new THREE.InstancedBufferAttribute(uvs, 4));
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { map: { value: textures[i] }, uSat: { value: 1 }, uOpacity: { value: 1 }, uDim: { value: 1 } },
-      vertexShader: shardVert,
-      fragmentShader: shardFrag,
-      transparent: true,
-      toneMapped: false,
-    });
-    const cells = new THREE.InstancedMesh(geo, mat, CELLS);
-    cells.frustumCulled = false;
-    const cw = (W / COLS) * 1.004;
-    const chh = (H / ROWS) * 1.004;
-    for (let k = 0; k < CELLS; k++) {
-      dummy.position.copy(home[k]);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(cw, chh, 1);
-      dummy.updateMatrix();
-      cells.setMatrixAt(k, dummy.matrix);
-    }
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.07, H + 0.07), new THREE.MeshBasicMaterial({ color: PAPER, side: THREE.DoubleSide, transparent: true, toneMapped: false }));
-    const g = new THREE.Group();
-    g.add(paper, cells);
-    g.visible = false;
-    group.add(g);
-    const r = rng(101 + i * 7);
-    const shard = home.map((h) => ({
-      home: h,
-      delay: r() * 0.22,
-      spin: new V(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(9),
-      bulge: new V(r() - 0.5, r() - 0.5, r() * 0.6).multiplyScalar(0.9),
-    }));
-    return { i, g, paper, cells, mat, W, H, cw, chh, shard, shattered: false };
+  function setSpin(phi) {
+    spin = phi;
+    world.rotation.y = base.rotY + phi;
+    tmp.copy(base.pos).sub(eyeW).applyAxisAngle(UP, phi);
+    world.position.set(eyeW.x + tmp.x, base.pos.y, eyeW.z + tmp.z);
+    world.updateMatrixWorld(true);
   }
 
-  function setPrintLook(p, sat, opacity, dim = 1) {
-    p.mat.uniforms.uSat.value = sat;
-    p.mat.uniforms.uOpacity.value = opacity;
-    p.mat.uniforms.uDim.value = dim;
-    p.paper.material.opacity = opacity;
-    p.paper.material.color.setHex(PAPER).multiplyScalar(lerp(0.55, 1, sat) * dim);
+  function at(phi, x, y, z, out = new V()) {
+    return out.set(x, y, z).applyAxisAngle(UP, -phi).add(eye);
   }
 
-  function buildRegions() {
-    logo.root.updateMatrixWorld(true);
-    const box = new THREE.Box3();
-    const chunks = [];
-    const subs = [...logo.subtitle];
-    for (let k = 0; k < SUB_CHUNKS; k++) chunks.push(subs.slice(Math.round((k * subs.length) / SUB_CHUNKS), Math.round(((k + 1) * subs.length) / SUB_CHUNKS)));
-    const list = REGION_ORDER.map(([kind, k]) => (kind === 'subtitle' ? chunks[k] : [logo[kind][k]]));
-    list.push([logo.swoosh]);
-    const out = [];
-    const matMap = new Map();
-    list.forEach((objs, ri) => {
-      box.makeEmpty();
-      for (const o of objs) box.expandByObject(o);
-      const cW = box.getCenter(new V());
-      cW.z = box.max.z;
-      let rmax = 0;
-      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) rmax = Math.max(rmax, Math.hypot(x - cW.x, y - cW.y));
-      const u = { uC: { value: cW.clone() }, uR: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: 1 } };
-      const local = new Map();
-      for (const o of objs) {
-        const mesh = o.userData.mesh || o;
-        const orig = mesh.material;
-        const mats = Array.isArray(orig) ? orig : [orig];
-        const clones = mats.map((m) => {
-          if (!local.has(m)) {
-            const c = m.clone();
-            c.clippingPlanes = null;
-            fillPatch(c, u);
-            local.set(m, c);
-          }
-          return local.get(m);
-        });
-        swapped.push({ mesh, orig });
-        mesh.material = Array.isArray(orig) ? clones : clones[0];
-        matMap.set(mesh, true);
-      }
-      const cL = world.worldToLocal(cW.clone());
-      out.push({ objs, u, cW, cL, rmax: rmax + 0.06, swoosh: ri === list.length - 1 });
-    });
-    return out;
+  function renderLogo() {
+    const parent = logo.root.parent;
+    const saved = { pos: logo.root.position.clone(), rot: logo.root.rotation.clone(), scale: logo.root.scale.clone() };
+    const pc = logo.printClip.clone();
+    const cc = logo.clip.clone();
+    const halo = logo.halo.material.opacity;
+    const glow = logo.swooshGlow.material.opacity;
+    logo.resetPieces();
+    logo.swoosh.visible = true;
+    logo.printClip.set(new V(0, -1, 0), 1e5);
+    logo.clip.set(new V(-1, 0, 0), 1e5);
+    logo.halo.material.opacity = 0;
+    logo.swooshGlow.material.opacity = 0;
+
+    const tmpScene = new THREE.Scene();
+    tmpScene.environment = scene.environment;
+    tmpScene.environmentIntensity = scene.environmentIntensity;
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    key.position.set(2.5, 2.8, 6.2);
+    const rim = new THREE.DirectionalLight(0xff8a3a, 1.6);
+    rim.position.set(-4, 0.8, -4.8);
+    tmpScene.add(new THREE.HemisphereLight(0x9cc4f0, 0x081a30, 0.7), key, rim, logo.root);
+    logo.root.position.set(0, 0, 0);
+    logo.root.rotation.set(0, 0, 0);
+    logo.root.scale.set(1, 1, 1);
+    tmpScene.updateMatrixWorld(true);
+    box = new THREE.Box3();
+    for (const o of [...logo.pieces, logo.swoosh]) box.expandByObject(o);
+    box.min.x -= 0.02;
+    box.min.y -= 0.02;
+    box.max.x += 0.02;
+    box.max.y += 0.02;
+    const size = box.getSize(new V());
+    const cam = new THREE.OrthographicCamera(box.min.x, box.max.x, box.max.y, box.min.y, 0.1, 30);
+    cam.position.set(0, 0, 10);
+
+    const W = 2048;
+    const H = Math.round((W * size.y) / size.x);
+    if (logoTex) logoTex.dispose();
+    logoTex = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+    const SW = COLS * 16;
+    const SH = ROWS * 16;
+    const small = new THREE.WebGLRenderTarget(SW, SH);
+    const xr = renderer.xr.enabled;
+    const prevTarget = renderer.getRenderTarget();
+    const clear = renderer.getClearColor(new THREE.Color());
+    const clearA = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.setClearColor(0x000000, 0);
+    renderer.setRenderTarget(logoTex);
+    renderer.clear();
+    renderer.render(tmpScene, cam);
+    renderer.setRenderTarget(small);
+    renderer.clear();
+    renderer.render(tmpScene, cam);
+    const px = new Uint8Array(SW * SH * 4);
+    renderer.readRenderTargetPixels(small, 0, 0, SW, SH, px);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(clear, clearA);
+    renderer.xr.enabled = xr;
+    small.dispose();
+    coverage = new Array(CELLS).fill(0);
+    for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) coverage[Math.floor(y / 16) * COLS + Math.floor(x / 16)] += px[(y * SW + x) * 4 + 3] / 255;
+
+    parent.add(logo.root);
+    logo.root.position.copy(saved.pos);
+    logo.root.rotation.copy(saved.rot);
+    logo.root.scale.copy(saved.scale);
+    logo.printClip.copy(pc);
+    logo.clip.copy(cc);
+    logo.halo.material.opacity = halo;
+    logo.swooshGlow.material.opacity = glow;
   }
 
-  function restoreMaterials() {
-    for (const s of swapped) {
-      const cur = Array.isArray(s.mesh.material) ? s.mesh.material : [s.mesh.material];
-      if (s.mesh.material !== s.orig) for (const c of cur) if (!(Array.isArray(s.orig) ? s.orig : [s.orig]).includes(c)) c.dispose();
-      s.mesh.material = s.orig;
+  function patchLogo() {
+    const size = box.getSize(new V());
+    maskU = {
+      uFill: { value: new Float32Array(MAX_CELLS) },
+      uBox: { value: new THREE.Vector4(box.min.x, box.min.y, size.x, size.y) },
+      uGrid: { value: new THREE.Vector2(COLS, ROWS) },
+      uToRoot: { value: new THREE.Matrix4() },
+      uGlint: { value: 0 },
+    };
+    const clones = new Map();
+    for (const o of [...logo.pieces, logo.swoosh]) {
+      const mesh = o.userData.mesh || o;
+      const orig = mesh.material;
+      const list = (Array.isArray(orig) ? orig : [orig]).map((m) => {
+        if (!clones.has(m)) {
+          const c = m.clone();
+          c.clippingPlanes = null;
+          maskPatch(c, maskU);
+          clones.set(m, c);
+        }
+        return clones.get(m);
+      });
+      swapped.push({ mesh, orig });
+      mesh.material = Array.isArray(orig) ? list : list[0];
     }
+    swapped.clones = [...clones.values()];
+  }
+
+  function restoreLogo() {
+    for (const s of swapped) s.mesh.material = s.orig;
+    if (swapped.clones) for (const c of swapped.clones) c.dispose();
     swapped = [];
+  }
+
+  function makePieces() {
+    const size = box.getSize(new V());
+    const cw = size.x / COLS;
+    const ch = size.y / ROWS;
+    const aspect = ch / cw;
+    const r = rng(77);
+    const hEdge = [];
+    const vEdge = [];
+    for (let y = 0; y <= ROWS; y++) hEdge.push(Array.from({ length: COLS }, () => (r() < 0.5 ? 1 : -1)));
+    for (let y = 0; y < ROWS; y++) vEdge.push(Array.from({ length: COLS + 1 }, () => (r() < 0.5 ? 1 : -1)));
+
+    const count = Math.min(N, CELLS);
+    const cells = [...Array(CELLS).keys()].sort((a, b) => coverage[b] - coverage[a]).slice(0, count);
+    const order = [...cells].sort((a, b) => ((a * 7919) % 23) - ((b * 7919) % 23));
+    const bbW = 1 + 2 * KNOB * aspect;
+    const bbH = aspect + 2 * KNOB;
+    const out = [];
+    for (let k = 0; k < count; k++) {
+      const cell = order[k];
+      const col = cell % COLS;
+      const row = Math.floor(cell / COLS);
+      const geo = new THREE.ExtrudeGeometry(pieceShape(col, row, aspect, hEdge, vEdge), { depth: THICK, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 4 });
+      geo.translate(0, 0, -THICK / 2);
+      const it = GROUPS[k];
+      const ia = it.w / it.h;
+      const ba = bbW / bbH;
+      const crop = ia > ba ? [(1 - ba / ia) / 2, 0, ba / ia, 1] : [0, (1 - ia / ba) / 2, 1, ia / ba];
+      const cx = box.min.x + (col + 0.5) * cw;
+      const cy = box.min.y + (row + 0.5) * ch;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uPhoto: { value: textures[k] },
+          uLogo: { value: logoTex.texture },
+          uBB: { value: new THREE.Vector4(-bbW / 2, -bbH / 2, bbW, bbH) },
+          uCrop: { value: new THREE.Vector4(...crop) },
+          uCell: { value: new THREE.Vector4(cx, cy, cw, 0) },
+          uBox: { value: maskU.uBox.value },
+          uSat: { value: 1 },
+          uOpacity: { value: 1 },
+          uDim: { value: 1 },
+        },
+        vertexShader: capVert,
+        fragmentShader: capFrag,
+        transparent: true,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.visible = false;
+      group.add(mesh);
+      const pr = rng(900 + k * 13);
+      const side = k % 2 === 0 ? -1 : 1;
+      out.push({
+        k, cell, mesh, mat, cx, cy, cw,
+        passX: side * lerp(1.05, 1.5, pr()),
+        passY: lerp(-0.3, 0.45, pr()),
+        startX: side * lerp(1.6, 3.2, pr()),
+        startY: lerp(-0.6, 1.1, pr()),
+        roll: (pr() - 0.5) * 0.28,
+      });
+    }
+    return out;
   }
 
   function schedule() {
     const travel = [];
-    let t = 1.6;
-    for (let k = 0; k < N; k++) {
-      const u = k / (N - 1);
-      const dur = lerp(3.0, 2.25, u);
+    const n = pieces.length;
+    let t = 1.9;
+    for (let k = 0; k < n; k++) {
+      const u = k / Math.max(1, n - 1);
+      const dur = lerp(4.6, 2.7, ease.inOutSine(u));
       travel.push({ launch: t, dur });
-      t += lerp(0.62, 0.27, u);
+      t += lerp(1.0, 0.3, ease.inOutSine(u));
     }
-    const lastPass = travel[N - 1].launch + travel[N - 1].dur;
-    const ringAt = lastPass + 0.5 + 2.7;
-    const logoAt = lastPass - 0.6;
+    const last = travel[n - 1];
+    const lastPass = last.launch + last.dur;
+    const turn = [lastPass - 0.25, lastPass + 3.85];
     const fills = [];
-    let f = ringAt + 0.9;
-    const R = REGION_ORDER.length;
-    for (let j = 0; j < N - 1; j++) {
-      fills.push({ print: j, region: j % R, at: f, fly: 0.6 });
-      f += lerp(0.62, 0.17, j / (N - 2));
+    let f = turn[1] + 1.0;
+    for (let j = 0; j < n; j++) {
+      const u = j / Math.max(1, n - 1);
+      fills.push({ at: f, fly: lerp(0.95, 0.62, u) });
+      f += lerp(0.5, 0.11, ease.outCubic(u));
     }
-    fills.push({ print: N - 1, region: R, at: f + 0.5, fly: 1.05 });
-    const lastFill = fills[N - 1];
-    const end = lastFill.at + lastFill.fly + 0.45 + 1.2 + 1.0;
-    return { travel, ringAt, logoAt, fills, end, lines: lastPass };
-  }
-
-  function ringSlot(i, t, out) {
-    const a = (i / N) * Math.PI * 2 + 0.4 + t * 0.13;
-    const A = 2.6;
-    const B = 1.35;
-    out.set(Math.cos(a) * A, 0, Math.sin(a) * B);
-    out.applyAxisAngle(RING_X, 0.46);
-    out.applyAxisAngle(RING_Z, 0.1);
-    out.y -= 0.12;
-    return out.add(state.logoC);
-  }
-
-  function face(obj, target) {
-    facing.position.copy(obj.position);
-    facing.lookAt(target);
-    return facing.quaternion;
-  }
-
-  function travelPose(p, k, t) {
-    const tr = sch.travel[k];
-    const side = k % 2 === 0 ? -1 : 1;
-    const r = rng(900 + k * 13);
-    const u = (t - tr.launch) / tr.dur;
-    const hit = HITS.has(k);
-    const g = p.g;
-    if (!hit) {
-      const o = lerp(0.48, 0.78, r());
-      const b1 = lerp(-0.22, 0.28, r());
-      const start = tmp.set(side * lerp(0.6, 1.5, r()), lerp(-0.5, 0.5, r()), -26);
-      if (u <= 1) {
-        g.position.set(lerp(start.x, side * o, u), lerp(start.y, b1, u), lerp(-26, 0, u)).add(eye);
-      } else {
-        const e = (t - tr.launch - tr.dur) / 0.4;
-        g.position.set(side * (o + 0.3 * e), b1, 1.5 * e).add(eye);
-      }
-      const z = g.position.z - eye.z;
-      const prox = ease.inOutSine(seg(z, -4.5, 0.4));
-      g.rotation.set(0.12 * Math.sin(t * 6 + k) * prox, side * 1.15 * prox, side * 0.32 * prox + 0.05 * Math.sin(t * 7.3 + k) * prox);
-      g.scale.setScalar(1);
-      return { out: u > 1, exit: u > 1 + 0.4 / tr.dur, flash: 0 };
-    }
-    const tC = tr.launch + tr.dur;
-    const contactZ = -0.42;
-    let flash = 0;
-    if (t < tC - 0.14) {
-      const uu = (t - tr.launch) / (tr.dur - 0.14);
-      const zz = lerp(-26, -1.25, uu);
-      g.position.set(lerp(side * 0.35, side * 0.06, uu), lerp(0.12, 0.0, uu), zz).add(eye);
-      g.rotation.set(0, 0, 0.04 * Math.sin(t * 5 + k));
-      g.scale.setScalar(1);
-    } else if (t < tC + 0.08) {
-      const uu = ease.outCubic(seg(t, tC - 0.14, tC));
-      g.position.set(side * 0.06, 0, lerp(-1.25, contactZ, uu)).add(eye);
-      const sq = seg(t, tC - 0.02, tC + 0.08);
-      g.scale.set(1 + 0.03 * Math.sin(sq * Math.PI), 1 - 0.02 * Math.sin(sq * Math.PI), 1);
-      g.rotation.set(0, 0, side * 0.04 * sq);
-      flash = seg(t, tC - 0.05, tC + 0.02);
-    } else {
-      const uu = ease.inCubic(seg(t, tC + 0.08, tC + 0.55));
-      g.position.set(lerp(side * 0.06, side * 1.35, uu), lerp(0, -0.32, uu), lerp(contactZ, 0.75, uu)).add(eye);
-      g.rotation.set(-0.2 * uu, side * 1.45 * uu, side * (0.04 + 0.5 * uu));
-      g.scale.setScalar(1);
-      flash = 1 - seg(t, tC + 0.02, tC + 0.4);
-    }
-    return { out: t > tC + 0.08, exit: t > tC + 0.55, flash };
+    const lastLand = fills[n - 1].at + fills[n - 1].fly;
+    const complete = lastLand + 0.6;
+    const approach = [complete + 0.5, complete + 2.2];
+    return { travel, lastPass, turn, fills, complete, approach, end: approach[1] + 0.05 };
   }
 
   function begin() {
-    state = { t: 0, phase: 'wait', logoC: new V(), started: false, done: false };
+    state = { t: 0, started: false, said: {} };
     story.cameo(true);
-    story.say('fly', '');
-    story.cameoTo(tmp.set(-1.25, 0.62, -0.95), { turn: 0.55, k: 2.2 });
   }
 
   function start() {
-    const p = logo.root.position;
-    state.logoC.copy(p);
-    camera.getWorldPosition(tmp);
-    world.worldToLocal(tmp);
-    eye.set(tmp.x, clamp(tmp.y, 1.1, 1.9), tmp.z);
+    camera.getWorldPosition(eyeW);
+    world.updateMatrixWorld(true);
+    eye.copy(world.worldToLocal(eyeW.clone()));
+    eye.y = clamp(eye.y, 1.1, 1.9);
+    base.pos.copy(world.position);
+    base.rotY = world.rotation.y;
+    spin = 0;
+    renderLogo();
+    patchLogo();
+    pieces = makePieces();
     sch = schedule();
-    prints = GROUPS.map((_, i) => makePrint(i));
-    regions = buildRegions();
-    for (const h of logo.pieces) {
-      h.visible = true;
-      h.scale.setScalar(0.0001);
-    }
-    logo.swoosh.visible = false;
-    logo.halo.material.opacity = 0;
-    logo.swooshGlow.material.opacity = 0;
+    logo.root.visible = false;
     group.visible = true;
     state.started = true;
-    state.said = {};
   }
 
-  function say(key, at, mood, line) {
-    if (state.t >= at && !state.said[key]) {
+  function say(key, t0, mood, line) {
+    if (state.t >= t0 && !state.said[key]) {
       state.said[key] = true;
       story.say(mood, line);
     }
   }
 
-  function updateLogo(t) {
-    const pieces = logo.pieces;
-    pieces.forEach((h, i) => {
-      const d = sch.logoAt + (i / pieces.length) * 1.1;
-      const u = seg(t, d, d + 0.7);
-      h.scale.setScalar(Math.max(0.0001, ease.outBack(u, 1.4)));
-    });
-    logo.swoosh.visible = t > sch.logoAt + 1.2;
+  function ringSlot(p, t, out) {
+    const a = PI / 2 + (p.k / pieces.length) * PI * 2 + t * 0.06;
+    return at(FINAL, Math.cos(a) * RING_R, 0.05 + Math.sin(a) * RING_R * 0.92, -RING_D, out);
   }
 
-  function updateShatter(p, t0, t, target, dur) {
-    const lt = p.g.worldToLocal(tmp.copy(target));
-    let alive = 0;
-    for (let k = 0; k < CELLS; k++) {
-      const s = p.shard[k];
-      const u = clamp((t - t0 - s.delay) / dur);
-      if (u >= 1) {
-        dummy.scale.set(0.0001, 0.0001, 1);
-        dummy.position.copy(lt);
-      } else {
-        alive++;
-        const e = ease.inCubic(u);
-        dummy.position.lerpVectors(s.home, lt, e).addScaledVector(s.bulge, Math.sin(Math.PI * u) * 0.6);
-        dummy.rotation.set(s.spin.x * u, s.spin.y * u, s.spin.z * u);
-        const k2 = Math.pow(1 - u, 0.8);
-        dummy.scale.set(p.cw * k2, p.chh * k2, 1);
-      }
-      dummy.updateMatrix();
-      p.cells.setMatrixAt(k, dummy.matrix);
+  function placeLogo(t) {
+    const a = ease.inOutCubic(seg(t, ...sch.approach));
+    logo.root.position.lerpVectors(at(FINAL, 0, 0.12, -LOGO_D, tmp3), LOGO_HOME, a);
+    logo.root.scale.setScalar(lerp(LOGO_SMALL, 1, a));
+    logo.root.rotation.set(0, 0, 0);
+    logo.root.updateMatrixWorld(true);
+    maskU.uToRoot.value.copy(logo.root.matrixWorld).invert();
+  }
+
+  function setLook(p, sat, opacity, dim = 1) {
+    p.mat.uniforms.uSat.value = sat;
+    p.mat.uniforms.uOpacity.value = opacity;
+    p.mat.uniforms.uDim.value = dim;
+  }
+
+  function cellTarget(p, out) {
+    out.set(p.cx, p.cy, box.max.z + (THICK / 2) * p.cw + 0.004);
+    logo.root.localToWorld(out);
+    return world.worldToLocal(out);
+  }
+
+  function bezier(P0, P1, P2, P3, e, out) {
+    const a = 1 - e;
+    const w0 = a * a * a;
+    const w1 = 3 * a * a * e;
+    const w2 = 3 * a * e * e;
+    const w3 = e * e * e;
+    return out.set(
+      w0 * P0.x + w1 * P1.x + w2 * P2.x + w3 * P3.x,
+      w0 * P0.y + w1 * P1.y + w2 * P2.y + w3 * P3.y,
+      w0 * P0.z + w1 * P1.z + w2 * P2.z + w3 * P3.z
+    );
+  }
+
+  const P0 = new V();
+  const P1 = new V();
+  const P2 = new V();
+  const ring = new V();
+
+  function updatePiece(p, t) {
+    const tr = sch.travel[p.k];
+    const fl = sch.fills[p.k];
+    const m = p.mesh;
+    if (t < tr.launch || !state.flipped) {
+      m.visible = false;
+      return;
     }
-    p.cells.instanceMatrix.needsUpdate = true;
-    return alive;
+    m.visible = true;
+    const tPass = tr.launch + tr.dur;
+    if (t < tPass) {
+      const u = (t - tr.launch) / tr.dur;
+      const z = lerp(28, 0, u);
+      at(TRAVEL, lerp(p.startX, p.passX, u), lerp(p.startY, p.passY, u), -z, m.position);
+      m.rotation.set(0, PI, p.roll + 0.03 * Math.sin(t * 0.8 + p.k));
+      m.scale.setScalar(FLY_SCALE);
+      setLook(p, 1, seg(z, 28, 23), 1);
+      return;
+    }
+    ringSlot(p, t, ring);
+    if (t < fl.at) {
+      const fu = seg(t, tPass, tPass + 2.1);
+      const e = ease.outCubic(fu);
+      at(TRAVEL, p.passX, p.passY, 0, P0);
+      at(TRAVEL, p.passX * 0.95, p.passY, 1.6, P1);
+      P2.copy(ring).add(tmp.set(0, 0, 0.9));
+      bezier(P0, P1, P2, ring, e, m.position);
+      const turnU = ease.inOutSine(seg(fu, 0.1, 0.85));
+      m.rotation.set(0, PI + PI * turnU, p.roll * (1 - turnU) + 0.025 * Math.sin(t * 1.1 + p.k));
+      m.scale.setScalar(lerp(FLY_SCALE, RING_SCALE, ease.inOutCubic(seg(fu, 0.05, 0.9))));
+      setLook(p, 1 - ease.inOutSine(seg(fu, 0.3, 1)), 1, lerp(1, 0.88, fu));
+      return;
+    }
+    if (!p.from) p.from = { pos: m.position.clone(), roll: m.rotation.z, s: m.scale.x };
+    const land = fl.at + fl.fly;
+    const target = cellTarget(p, tmp2);
+    const sCell = p.cw * logo.root.scale.x;
+    if (t < land) {
+      const u = seg(t, fl.at, land);
+      const e = ease.inOutCubic(u);
+      m.position.lerpVectors(p.from.pos, target, e);
+      m.position.y += Math.sin(PI * u) * 0.3;
+      m.position.z += Math.sin(PI * u) * 0.5;
+      const flip = ease.inOutSine(seg(u, 0.12, 0.88));
+      m.rotation.set(0, 2 * PI + PI * flip, p.from.roll * (1 - flip));
+      m.scale.setScalar(lerp(p.from.s, sCell, ease.inOutCubic(seg(u, 0, 0.9))));
+      setLook(p, ease.inOutSine(seg(u, 0, 0.5)), 1, lerp(0.88, 1, u));
+      return;
+    }
+    const sink = ease.inCubic(seg(t, land + 0.12, land + 0.5));
+    m.position.copy(target);
+    m.position.z -= 0.025 * sink * logo.root.scale.x;
+    m.rotation.set(0, 3 * PI, 0);
+    m.scale.setScalar(sCell * (1 + 0.05 * Math.sin(PI * seg(t, land, land + 0.14))));
+    setLook(p, 1, 1 - seg(t, land + 0.2, land + 0.5), 1);
+    maskU.uFill.value[p.cell] = ease.inOutSine(seg(t, land + 0.06, land + 0.4));
+    if (t > land + 0.55) m.visible = false;
   }
 
   function update(dt) {
@@ -457,21 +573,40 @@ export function createPhotoStory({ world, camera, logo, story }) {
     state.t += dt;
     const t = state.t;
 
-    say('a', 0.25, 'surprised', 'Wait... something is coming!');
-    say('b', 4.2, 'laugh', "Whoa! It's us!");
-    say('c', sch.lines - 1.2, 'cheer', 'Thirteen years of us!');
-    say('d', sch.ringAt - 0.6, 'point', 'Every crowd we ever gathered...');
-    say('e', sch.fills[3].at, 'proud', '...gives our logo its colours.');
+    blink.material.opacity = t < 0.95 ? seg(t, 0.55, 0.85) : 1 - seg(t, 1.05, 1.45);
+    blink.visible = blink.material.opacity > 0.001;
+    if (t < 0.95) {
+      setSpin(0);
+      story.cameoTo(at(0, -1.15, -0.95, -1.05, tmp), { turn: 0.55, k: 2.5 });
+    } else if (t < sch.turn[0]) {
+      setSpin(PI);
+      if (!state.flipped) {
+        state.flipped = true;
+        logo.root.visible = true;
+        story.cameoTo(at(PI, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - PI, snap: true });
+      }
+    } else {
+      const u = ease.inOutSine(seg(t, ...sch.turn));
+      setSpin(u >= 1 ? 0 : PI + PI * u);
+      if (!state.flewToPlug) story.cameoTo(at(spin, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - spin, hard: true });
+    }
 
-    const travelling = t < sch.lines + 0.6;
-    dust.material.opacity = 0.55 * seg(t, 0.8, 1.8) * (1 - seg(t, sch.lines - 0.5, sch.lines + 1.2));
-    if (dust.material.opacity > 0) {
-      const v = 10 * dt * (travelling ? 1 : 0.4);
+    say('a', 0.1, 'surprised', 'Wait... something is coming!');
+    say('b', 6.5, 'laugh', "It's us! Our crowds!");
+    say('c', sch.lastPass - 2.5, 'cheer', 'Thirteen years of us!');
+    say('d', sch.turn[0] + 0.5, 'point', "Look... they're all gathering!");
+    say('e', sch.fills[2].at, 'proud', 'Every crowd is a piece of our logo.');
+
+    dust.material.opacity = 0.5 * seg(t, 1.3, 2.4) * (1 - seg(t, sch.lastPass - 0.5, sch.lastPass + 1.0));
+    dust.visible = dust.material.opacity > 0.001 && state.flipped;
+    if (dust.visible) {
+      const v = lerp(4, 9, seg(t, 2, sch.lastPass - 3)) * dt;
       for (let i = 0; i < dustN; i++) {
         const d = dustSeed[i];
-        d.z += v;
-        if (d.z > 2) d.z -= 32;
-        dustPos.set([eye.x + d.x, eye.y + d.y, eye.z + d.z], i * 3);
+        d.z -= v;
+        if (d.z < -2) d.z += 32;
+        at(TRAVEL, d.x, d.y, -d.z, tmp);
+        dustPos.set([tmp.x, tmp.y, tmp.z], i * 3);
       }
       dust.geometry.attributes.position.needsUpdate = true;
     }
@@ -479,102 +614,31 @@ export function createPhotoStory({ world, camera, logo, story }) {
     years.forEach((y, k) => {
       const t0 = sch.travel[y.first].launch;
       const next = years[k + 1];
-      const t1 = next ? sch.travel[next.first].launch : sch.lines - 0.4;
-      y.m.position.set(eye.x, eye.y + 0.95, eye.z - 11);
-      y.m.material.opacity = 0.75 * seg(t, t0 - 0.2, t0 + 0.4) * (1 - seg(t, t1 - 0.1, t1 + 0.4));
-      y.m.visible = y.m.material.opacity > 0.002;
+      const t1 = next ? sch.travel[next.first].launch : sch.lastPass - 1.2;
+      const o = 0.5 * seg(t, t0 - 0.3, t0 + 0.5) * (1 - seg(t, t1 - 0.2, t1 + 0.4));
+      y.m.material.opacity = o;
+      y.m.visible = o > 0.002 && !!state.flipped;
+      if (y.m.visible) {
+        at(TRAVEL, 0, 0.85, -12, y.m.position);
+        y.m.rotation.set(0, PI, 0);
+      }
     });
 
-    updateLogo(t);
+    if (state.flipped) placeLogo(t);
+    for (const p of pieces) updatePiece(p, t);
 
-    let flashV = 0;
-    const fillOf = new Map(sch.fills.map((f) => [f.print, f]));
-    for (const p of prints) {
-      const k = p.i;
-      const tr = sch.travel[k];
-      const fl = fillOf.get(k);
-      if (t < tr.launch) {
-        p.g.visible = false;
-        continue;
-      }
-      p.g.visible = true;
-      if (!p.turnFrom) {
-        const pose = travelPose(p, k, t);
-        flashV = Math.max(flashV, pose.flash);
-        const z = p.g.position.z - eye.z;
-        setPrintLook(p, 1, seg(z, -26, -21), 1);
-        if (pose.exit) {
-          p.turnFrom = { t, pos: p.g.position.clone(), quat: p.g.quaternion.clone(), side: Math.sign(p.g.position.x - eye.x) || 1 };
-        }
-        continue;
-      }
-      const tf = p.turnFrom;
-      const ringPos = ringSlot(k, t, tmp2.clone());
-      if (t < fl.at) {
-        const u = seg(t, tf.t, tf.t + 2.7);
-        const e = ease.inOutSine(u);
-        const s = tf.side;
-        const P0 = tf.pos;
-        const P1 = tmp.set(P0.x + s * 2.0, P0.y + 0.15, P0.z + 1.3);
-        const P2 = new V(eye.x + s * 4.6, state.logoC.y + 0.25, state.logoC.z + 1.6);
-        const a = 1 - e;
-        p.g.position.set(
-          a * a * a * P0.x + 3 * a * a * e * P1.x + 3 * a * e * e * P2.x + e * e * e * ringPos.x,
-          a * a * a * P0.y + 3 * a * a * e * P1.y + 3 * a * e * e * P2.y + e * e * e * ringPos.y,
-          a * a * a * P0.z + 3 * a * a * e * P1.z + 3 * a * e * e * P2.z + e * e * e * ringPos.z
-        );
-        q.copy(tf.quat).slerp(face(p.g, eye), ease.inOutCubic(seg(u, 0.2, 1)));
-        p.g.quaternion.copy(q);
-        p.g.scale.setScalar(lerp(1, RING_SCALE, ease.inOutCubic(seg(u, 0.1, 0.9))));
-        setPrintLook(p, 1 - ease.inOutSine(seg(u, 0.15, 0.85)), 1, lerp(1, 0.82, u));
-        continue;
-      }
-      const reg = regions[fl.region];
-      const approach = tmp.copy(reg.cL);
-      approach.z += reg.swoosh ? 0.9 : 0.55;
-      const tFly = fl.at + fl.fly;
-      if (t < tFly) {
-        if (!p.flyFrom) p.flyFrom = { pos: p.g.position.clone(), quat: p.g.quaternion.clone() };
-        const u = ease.inOutCubic(seg(t, fl.at, tFly));
-        const arc = Math.sin(Math.PI * u) * (reg.swoosh ? 0.5 : 0.25);
-        p.g.position.lerpVectors(p.flyFrom.pos, approach, u);
-        p.g.position.y += arc;
-        q2.copy(p.flyFrom.quat).slerp(face(p.g, eye), u);
-        p.g.quaternion.copy(q2);
-        p.g.scale.setScalar(lerp(RING_SCALE, reg.swoosh ? 0.42 : 0.3, u));
-        setPrintLook(p, ease.inOutSine(u), 1, lerp(0.82, 1, u));
-        continue;
-      }
-      const dur = reg.swoosh ? 0.6 : 0.42;
-      const into = tmp.copy(reg.cL);
-      p.g.parent.localToWorld(into);
-      const alive = updateShatter(p, tFly, t, into, dur);
-      p.paper.material.opacity = 1 - seg(t, tFly, tFly + 0.12);
-      if (!alive) p.g.visible = false;
-      const g0 = tFly + dur * 0.55;
-      const grow = reg.swoosh ? 1.2 : 0.75;
-      reg.u.uR.value = reg.rmax * ease.outCubic(seg(t, g0, g0 + grow));
-      reg.u.uFlash.value = Math.max(0, 1 - seg(t, g0, g0 + grow + 0.3)) * seg(t, g0 - 0.05, g0 + 0.1);
-      reg.u.uEdge.value = 1 - seg(t, g0 + grow - 0.15, g0 + grow + 0.15);
+    if (t > sch.complete - 0.3) {
+      const v = maskU.uFill.value;
+      const k = ease.inOutSine(seg(t, sch.complete - 0.3, sch.complete + 0.2));
+      for (let i = 0; i < CELLS; i++) v[i] = Math.max(v[i], k);
+      maskU.uGlint.value = Math.sin(PI * seg(t, sch.complete - 0.1, sch.complete + 0.9)) * 0.8;
     }
 
-    const last = sch.fills[N - 1];
-    const fin = last.at + last.fly + 0.6 * 0.55 + 1.2;
-    if (t > fin - 0.2) {
-      const pulse = Math.sin(Math.PI * seg(t, fin - 0.2, fin + 0.6));
-      for (const r of regions) {
-        r.u.uFlash.value = Math.max(r.u.uFlash.value, pulse * 0.7);
-        if (r.u.uR.value < r.rmax && !sch.fills.some((f) => regions[f.region] === r && t < f.at + f.fly + 1.6)) r.u.uR.value = Math.max(r.u.uR.value, r.rmax * ease.outCubic(seg(t, fin - 0.2, fin + 0.8)));
-      }
-    }
-    if (!state.flewToPlug && t > sch.end - 1.9) {
+    if (!state.flewToPlug && t > sch.approach[0] + 0.2) {
       state.flewToPlug = true;
       story.say('fly', '');
-      story.cameoTo(tmp.set(1.65, 1.3, -3.75), { turn: 0, k: 3.2 });
+      story.cameoTo(tmp.set(1.65, 1.3, -3.75), { turn: 0, k: 2.6 });
     }
-
-    flash.visible = flashV > 0.001;
-    flash.material.opacity = flashV * 0.55;
 
     if (t >= sch.end) {
       end();
@@ -584,22 +648,22 @@ export function createPhotoStory({ world, camera, logo, story }) {
   }
 
   function cleanup() {
-    for (const p of prints) {
-      group.remove(p.g);
-      p.cells.geometry.dispose();
+    for (const p of pieces) {
+      group.remove(p.mesh);
+      p.mesh.geometry.dispose();
       p.mat.dispose();
-      p.paper.geometry.dispose();
-      p.paper.material.dispose();
     }
-    prints = [];
+    pieces = [];
     for (const y of years) y.m.visible = false;
     dust.material.opacity = 0;
     group.visible = false;
-    flash.visible = false;
-    restoreMaterials();
-    regions = [];
-    for (const h of logo.pieces) h.scale.setScalar(1);
-    logo.swoosh.visible = true;
+    blink.visible = false;
+    restoreLogo();
+    if (state && state.started) setSpin(0);
+    logo.root.visible = true;
+    logo.root.position.copy(LOGO_HOME);
+    logo.root.scale.setScalar(1);
+    logo.root.rotation.set(0, 0, 0);
   }
 
   function end() {
@@ -610,7 +674,6 @@ export function createPhotoStory({ world, camera, logo, story }) {
 
   return {
     enabled,
-    ready,
     get active() {
       return !!state;
     },
