@@ -80,8 +80,9 @@ const DESK_PITCH = -0.1;
 input.pitch = input.pitchT = DESK_PITCH;
 
 const LOGO_POS = new THREE.Vector3(0, 1.72, -4.2);
-const EMBLEM_POS = new THREE.Vector3(0, 2.98, -5.2);
+const EMBLEM_POS = new THREE.Vector3(0, 4.45, -5.2);
 const EMBLEM_SCALE = 0.5;
+let emblemFade = 1;
 
 const BASE_T = {
   pulse: [0.2, 3.4],
@@ -266,6 +267,8 @@ function applyIntro(t) {
 
 function startIntro() {
   if (photos) photos.abort();
+  emblemFade = 1;
+  logo.root.visible = true;
   waiting = false;
   startGate.visible = false;
   gallery.clearImmediate();
@@ -647,6 +650,11 @@ renderer.setAnimationLoop(() => {
   } else {
     if (restartLogo) restartLogo.mark.geometry = gateLogo.geometry;
     logo.root.position.y = EMBLEM_POS.y + Math.sin(time * 0.7) * 0.018;
+    const gy = gallery.group.rotation.y;
+    const front = gallery.currentId && Math.abs(Math.atan2(Math.sin(gy), Math.cos(gy))) < 0.5;
+    emblemFade += ((front ? 0 : 1) - emblemFade) * (1 - Math.exp(-6 * dt));
+    logo.root.scale.setScalar(EMBLEM_SCALE * Math.max(0.0001, emblemFade));
+    logo.root.visible = emblemFade > 0.01;
     const since = time - introEndTime;
     logo.spin.rotation.y = Math.sin(since * 0.55) * 0.26 * Math.min(1, since / 2);
     const g = (time % 11) / 11;
