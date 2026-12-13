@@ -220,7 +220,7 @@ function cinema(ctx, R) {
     current: () => cur,
     hover: (h) => (hover = h ? 1 : 0),
     update(dt, t, paused) {
-      speed = damp(speed, paused || hover ? 0 : 0.065, 3, dt);
+      speed = damp(speed, paused ? 0 : 0.065, 3, dt);
       scroll += speed * dt;
       stripTex.offset.x = 0.5 - 0.5 * rep + (scroll * R) / period;
       let best = 9;
