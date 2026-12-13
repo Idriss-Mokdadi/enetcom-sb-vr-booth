@@ -268,25 +268,6 @@ export const LIBRARY = {
    ]
   },
   {
-   "title": "Humanitarian",
-   "items": [
-    {
-     "dir": "lib/sb/humanitarian",
-     "file": "01.jpg",
-     "w": 392,
-     "h": 260,
-     "event": "Cleaning Campaign"
-    },
-    {
-     "dir": "lib/sb/humanitarian",
-     "file": "02.jpg",
-     "w": 391,
-     "h": 263,
-     "event": "Cleaning Campaign"
-    }
-   ]
-  },
-  {
    "title": "Nontechnical",
    "items": [
     {
@@ -565,7 +546,7 @@ export const LIBRARY = {
      "file": "01.jpg",
      "w": 6000,
      "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "event": "AI Bootcamp Cmpetition"
     },
     {
      "dir": "lib/cs/technical",
@@ -577,72 +558,180 @@ export const LIBRARY = {
     {
      "dir": "lib/cs/technical",
      "file": "03.jpg",
-     "w": 1536,
-     "h": 1024,
-     "event": "CS SYPHIZE"
+     "w": 4928,
+     "h": 3264,
+     "event": "CS SYP HIZE"
     },
     {
      "dir": "lib/cs/technical",
      "file": "04.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "CSTAM 3.0"
+     "w": 1920,
+     "h": 1080,
+     "event": "First AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "05.jpg",
-     "w": 2048,
-     "h": 1365,
+     "w": 4884,
+     "h": 3256,
      "event": "IEEEXtreme 20.0"
     },
     {
      "dir": "lib/cs/technical",
      "file": "06.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "Ramadan Session - Hosting your Application"
+     "w": 6000,
+     "h": 4000,
+     "event": "Second AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "07.jpg",
      "w": 6000,
      "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "event": "Third AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "08.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "AI Bootcamp Cmpetition"
+    },
+    {
+     "dir": "lib/cs/technical",
+     "file": "09.jpg",
      "w": 4000,
      "h": 3000,
      "event": "Bit2Bit Competition"
     },
     {
      "dir": "lib/cs/technical",
-     "file": "09.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "CS SYPHIZE"
-    },
-    {
-     "dir": "lib/cs/technical",
      "file": "10.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "CSTAM 3.0"
+     "w": 1080,
+     "h": 1080,
+     "event": "CS SYP HIZE"
     },
     {
      "dir": "lib/cs/technical",
      "file": "11.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "IEEEXtreme 20.0"
+     "w": 1920,
+     "h": 1080,
+     "event": "First AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "12.jpg",
      "w": 6000,
      "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "event": "IEEEXtreme 20.0"
+    }
+   ]
+  },
+  {
+   "title": "Humanitarian",
+   "items": [
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "01.jpg",
+     "w": 347,
+     "h": 255,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "02.jpg",
+     "w": 342,
+     "h": 252,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "03.jpg",
+     "w": 347,
+     "h": 257,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "04.jpg",
+     "w": 522,
+     "h": 380,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "05.jpg",
+     "w": 345,
+     "h": 255,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "06.jpg",
+     "w": 348,
+     "h": 255,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "07.jpg",
+     "w": 530,
+     "h": 382,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "08.jpg",
+     "w": 1345,
+     "h": 1005,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "09.jpg",
+     "w": 745,
+     "h": 1009,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "10.jpg",
+     "w": 1341,
+     "h": 1005,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "11.jpg",
+     "w": 1340,
+     "h": 1014,
+     "event": "Blood Donation Compaign"
+    },
+    {
+     "dir": "lib/cs/humanitarian",
+     "file": "12.jpg",
+     "w": 1344,
+     "h": 1004,
+     "event": "Blood Donation Compaign"
+    }
+   ]
+  },
+  {
+   "title": "Non-Technical",
+   "items": [
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "01.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "CS BOOTH_ Opening Ceremony"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "02.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "CS BOOTH_ Opening Ceremony"
     }
    ]
   }
@@ -654,112 +743,229 @@ export const LIBRARY = {
     {
      "dir": "lib/embs/technical",
      "file": "01.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2048,
+     "h": 1365,
+     "event": "AI Bootcamp"
     },
     {
      "dir": "lib/embs/technical",
      "file": "02.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "Ramadan Session - AI in Healthcare"
+     "w": 1920,
+     "h": 1080,
+     "event": "EMBS day"
     },
     {
      "dir": "lib/embs/technical",
      "file": "03.jpg",
      "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "h": 1536,
+     "event": "ieee gateway"
     },
     {
      "dir": "lib/embs/technical",
      "file": "04.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2000,
+     "h": 2000,
+     "event": "ramadhan session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "05.jpg",
      "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "h": 2046,
+     "event": "TECH4HEALTH"
     },
     {
      "dir": "lib/embs/technical",
      "file": "06.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2000,
+     "h": 2000,
+     "event": "webinar"
     },
     {
      "dir": "lib/embs/technical",
      "file": "07.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 2000,
+     "h": 2000,
+     "event": "AI Bootcamp"
     },
     {
      "dir": "lib/embs/technical",
      "file": "08.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2000,
+     "h": 2000,
+     "event": "EMBS day"
     },
     {
      "dir": "lib/embs/technical",
      "file": "09.jpg",
      "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "h": 1536,
+     "event": "ieee gateway"
     },
     {
      "dir": "lib/embs/technical",
      "file": "10.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2000,
+     "h": 2000,
+     "event": "ramadhan session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "11.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 5712,
+     "h": 4284,
+     "event": "TECH4HEALTH"
     },
     {
      "dir": "lib/embs/technical",
      "file": "12.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp (CS x EMBS)"
+     "w": 2000,
+     "h": 2000,
+     "event": "webinar"
     }
    ]
   },
   {
-   "title": "Nontechnical",
+   "title": "STEM",
    "items": [
     {
-     "dir": "lib/embs/nontechnical",
+     "dir": "lib/embs/stem",
      "file": "01.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "Opening Ceremony 2026 - EMBS Stand"
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
     },
     {
-     "dir": "lib/embs/nontechnical",
+     "dir": "lib/embs/stem",
      "file": "02.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "Opening Ceremony 2026 - EMBS Stand"
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
     },
     {
-     "dir": "lib/embs/nontechnical",
+     "dir": "lib/embs/stem",
      "file": "03.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "Opening Ceremony 2026 - EMBS Stand"
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "05.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "06.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "08.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "09.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "TECHTRECK"
+    }
+   ]
+  },
+  {
+   "title": "Humanitarian",
+   "items": [
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "01.jpg",
+     "w": 1345,
+     "h": 1005,
+     "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "02.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "HIV"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "03.jpg",
+     "w": 745,
+     "h": 1009,
+     "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "04.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "HIV"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "05.jpg",
+     "w": 1337,
+     "h": 1011,
+     "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "06.jpg",
+     "w": 1440,
+     "h": 1920,
+     "event": "HIV"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "07.jpg",
+     "w": 1341,
+     "h": 1005,
+     "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "08.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "HIV"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "09.jpg",
+     "w": 1340,
+     "h": 1014,
+     "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "10.jpg",
+     "w": 1344,
+     "h": 1004,
+     "event": "Blood Donation Campaign"
     }
    ]
   }
@@ -888,264 +1094,182 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/technical",
      "file": "01.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "Data Science Bootcamp"
+     "w": 4000,
+     "h": 3000,
+     "event": "AR_VR session IES Day"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "02.jpg",
-     "w": 1034,
-     "h": 1034,
-     "event": "IEEE IES Day 2026"
+     "w": 2048,
+     "h": 2048,
+     "event": "awards and achievements"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "03.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "IoT Bootcamp"
+     "w": 4000,
+     "h": 3000,
+     "event": "Celebration Day IES Day"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "04.jpg",
-     "w": 1500,
-     "h": 1500,
-     "event": "PES Day - Everyday Innovation Webinar"
+     "w": 1354,
+     "h": 1018,
+     "event": "Data Science Bootcamp"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "05.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "PowerWise AI"
+     "w": 563,
+     "h": 704,
+     "event": "Developing Leadership session with a region 4 member Online Session"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "06.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": "IES Day Celebration 2025 Research Paper"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "IOT Bootcamp"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "08.jpg",
+     "w": 1919,
+     "h": 1005,
+     "event": "Keynote Session IES Day"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "09.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "PES Day Celebration"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "10.jpg",
+     "w": 1500,
+     "h": 1500,
+     "event": "PES Day Everyday Innovation Webinar"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "11.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "PowerWise AI"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "12.jpg",
      "w": 563,
      "h": 704,
      "event": "Ramadan Session - Exclusive Talk with PES Scholar Ryan Flaskamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "07.jpg",
+     "file": "13.jpg",
      "w": 2000,
      "h": 2000,
      "event": "Ramadan Session - ML for Stability in Industrial Power Networks"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "08.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "Data Science Bootcamp"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "09.jpg",
-     "w": 1034,
-     "h": 1034,
-     "event": "IEEE IES Day 2026"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "10.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "IoT Bootcamp"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "11.jpg",
-     "w": 1500,
-     "h": 1500,
-     "event": "PES Day - Everyday Innovation Webinar"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "12.jpg",
-     "w": 3000,
-     "h": 3000,
-     "event": "PowerWise AI"
     }
    ]
   },
   {
-   "title": "Professional",
+   "title": "STEM",
    "items": [
     {
-     "dir": "lib/iespes/professional",
-     "file": "01.jpg",
-     "w": 1080,
-     "h": 1350,
-     "event": "Developing Leadership - Meeting with a Region 4 Member"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "02.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "03.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "04.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "05.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "06.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "07.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "08.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "09.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "10.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "11.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    },
-    {
-     "dir": "lib/iespes/professional",
-     "file": "12.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "IES Day - Industrial Visit"
-    }
-   ]
-  },
-  {
-   "title": "Pre-U STEM",
-   "items": [
-    {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "01.jpg",
      "w": 4032,
      "h": 3024,
-     "event": "Education Week - School Visit"
+     "event": "Education Week School Visit"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "02.jpg",
      "w": 4000,
      "h": 3000,
-     "event": "IES Day - School Visit"
+     "event": "Industrial Visit IES Day"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "03.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day - PES Kids School Visit"
+     "w": 2048,
+     "h": 1534,
+     "event": "Industrial Visit SNA"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "04.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "Education Week - School Visit"
+     "w": 2048,
+     "h": 1536,
+     "event": "PES Day School Visit"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "05.jpg",
      "w": 4000,
      "h": 3000,
-     "event": "IES Day - School Visit"
+     "event": "school visit IES Day"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "06.jpg",
      "w": 4032,
      "h": 3024,
-     "event": "PES Day - PES Kids School Visit"
+     "event": "Education Week School Visit"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "07.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "Education Week - School Visit"
-    },
-    {
-     "dir": "lib/iespes/pre-u-stem",
-     "file": "08.jpg",
      "w": 4000,
      "h": 3000,
-     "event": "IES Day - School Visit"
+     "event": "Industrial Visit IES Day"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
-     "file": "09.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day - PES Kids School Visit"
-    },
-    {
-     "dir": "lib/iespes/pre-u-stem",
-     "file": "10.jpg",
+     "dir": "lib/iespes/stem",
+     "file": "08.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "Education Week - School Visit"
+     "event": "PES Day School Visit"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
+     "file": "09.jpg",
+     "w": 4000,
+     "h": 3000,
+     "event": "school visit IES Day"
+    },
+    {
+     "dir": "lib/iespes/stem",
+     "file": "10.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
+    },
+    {
+     "dir": "lib/iespes/stem",
      "file": "11.jpg",
      "w": 4000,
      "h": 3000,
-     "event": "IES Day - School Visit"
+     "event": "Industrial Visit IES Day"
     },
     {
-     "dir": "lib/iespes/pre-u-stem",
+     "dir": "lib/iespes/stem",
      "file": "12.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "PES Day - PES Kids School Visit"
+     "event": "PES Day School Visit"
     }
    ]
   },
@@ -1162,257 +1286,171 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/humanitarian",
      "file": "02.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Clean Campus, Stronger Community"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "03.jpg",
-     "w": 1343,
-     "h": 1005,
-     "event": "Blood Donation Campaign"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "04.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Clean Campus, Stronger Community"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "05.jpg",
      "w": 745,
      "h": 1009,
      "event": "Blood Donation Campaign"
     },
     {
      "dir": "lib/iespes/humanitarian",
-     "file": "06.jpg",
-     "w": 1365,
-     "h": 2048,
-     "event": "Clean Campus, Stronger Community"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "07.jpg",
+     "file": "03.jpg",
      "w": 1337,
      "h": 1011,
      "event": "Blood Donation Campaign"
     },
     {
      "dir": "lib/iespes/humanitarian",
-     "file": "08.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Clean Campus, Stronger Community"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "09.jpg",
+     "file": "04.jpg",
      "w": 1341,
      "h": 1005,
      "event": "Blood Donation Campaign"
     },
     {
      "dir": "lib/iespes/humanitarian",
-     "file": "10.jpg",
-     "w": 919,
-     "h": 686,
+     "file": "05.jpg",
+     "w": 1340,
+     "h": 1014,
      "event": "Blood Donation Campaign"
     },
     {
      "dir": "lib/iespes/humanitarian",
-     "file": "11.jpg",
+     "file": "06.jpg",
      "w": 1344,
      "h": 1004,
      "event": "Blood Donation Campaign"
-    },
-    {
-     "dir": "lib/iespes/humanitarian",
-     "file": "12.jpg",
-     "w": 2048,
-     "h": 1153,
-     "event": "Blood Donation Campaign"
     }
    ]
   },
   {
-   "title": "Nontechnical",
+   "title": "Non-Technical",
    "items": [
     {
-     "dir": "lib/iespes/nontechnical",
+     "dir": "lib/iespes/non-technical",
      "file": "01.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "02.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "03.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "04.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "05.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "06.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "07.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "08.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "09.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "10.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "11.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "PES Day Celebration"
-    },
-    {
-     "dir": "lib/iespes/nontechnical",
-     "file": "12.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "PES Day Celebration"
+     "event": "IEEE ENET_Com SB Opening Ceremony"
     }
    ]
   },
   {
-   "title": "Awards & Achievements",
+   "title": "Projects & Awards",
    "items": [
     {
-     "dir": "lib/iespes/awards-achievements",
+     "dir": "lib/iespes/projects-awards",
+     "file": "01.jpg",
+     "w": 1254,
+     "h": 1254,
+     "event": ""
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "02.jpg",
+     "w": 1920,
+     "h": 640,
+     "event": "IES Hubs and Nodes"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "03.jpg",
+     "w": 1611,
+     "h": 2395,
+     "event": "other Project images"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": ""
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "05.jpg",
+     "w": 1811,
+     "h": 2701,
+     "event": "IES Hubs and Nodes"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "06.jpg",
+     "w": 780,
+     "h": 2822,
+     "event": "other Project images"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "07.jpg",
+     "w": 1611,
+     "h": 2395,
+     "event": "IES Hubs and Nodes"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "08.jpg",
+     "w": 1920,
+     "h": 640,
+     "event": "other Project images"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "09.jpg",
+     "w": 1280,
+     "h": 960,
+     "event": "IES Hubs and Nodes"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "10.jpg",
+     "w": 1118,
+     "h": 1010,
+     "event": "other Project images"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "11.jpg",
+     "w": 1917,
+     "h": 1197,
+     "event": "other Project images"
+    },
+    {
+     "dir": "lib/iespes/projects-awards",
+     "file": "12.jpg",
+     "w": 1917,
+     "h": 1197,
+     "event": "other Project images"
+    }
+   ]
+  },
+  {
+   "title": "2025 Activities",
+   "items": [
+    {
+     "dir": "lib/iespes/2025-activities",
      "file": "01.jpg",
      "w": 2048,
      "h": 1365,
      "event": ""
     },
     {
-     "dir": "lib/iespes/awards-achievements",
+     "dir": "lib/iespes/2025-activities",
      "file": "02.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "03.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "04.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "05.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "06.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "07.jpg",
      "w": 2048,
-     "h": 2048,
+     "h": 1536,
      "event": ""
     },
     {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "08.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
+     "dir": "lib/iespes/2025-activities",
+     "file": "03.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": ""
     },
     {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "09.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "10.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "11.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
-    },
-    {
-     "dir": "lib/iespes/awards-achievements",
-     "file": "12.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "13 Sep - Recognition Certificates"
+     "dir": "lib/iespes/2025-activities",
+     "file": "04.jpg",
+     "w": 1500,
+     "h": 1500,
+     "event": ""
     }
    ]
   }
@@ -1515,86 +1553,379 @@ export const LIBRARY = {
     {
      "dir": "lib/wie/technical",
      "file": "01.jpg",
-     "w": 704,
-     "h": 704,
-     "event": "Ramadan Session - Cybersecurity Trends in the Age of AI"
+     "w": 526,
+     "h": 526,
+     "event": "12-WIEspire-WIE DAY Celebration"
     },
     {
      "dir": "lib/wie/technical",
      "file": "02.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 590,
+     "h": 590,
+     "event": "15-WebDev Bootcamp"
     },
     {
      "dir": "lib/wie/technical",
      "file": "03.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "WIEspire"
+     "event": "2-Online Session RAMADAN"
     },
     {
      "dir": "lib/wie/technical",
      "file": "04.jpg",
      "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "h": 2046,
+     "event": "21-TECH4HEALTH"
     },
     {
      "dir": "lib/wie/technical",
      "file": "05.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "WIEspire"
+     "event": "3-Online Session RAMADAN"
     },
     {
      "dir": "lib/wie/technical",
      "file": "06.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 590,
+     "h": 590,
+     "event": "4-Data Science Bootcamp"
     },
     {
      "dir": "lib/wie/technical",
      "file": "07.jpg",
-     "w": 1536,
-     "h": 1536,
-     "event": "WIEspire"
+     "w": 4032,
+     "h": 3024,
+     "event": "5-IEEE GATEWAY"
     },
     {
      "dir": "lib/wie/technical",
      "file": "08.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 526,
+     "h": 526,
+     "event": "12-WIEspire-WIE DAY Celebration"
     },
     {
      "dir": "lib/wie/technical",
      "file": "09.jpg",
-     "w": 1536,
-     "h": 1536,
-     "event": "WIEspire"
+     "w": 1920,
+     "h": 1080,
+     "event": "15-WebDev Bootcamp"
     },
     {
      "dir": "lib/wie/technical",
      "file": "10.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "w": 5712,
+     "h": 4284,
+     "event": "21-TECH4HEALTH"
     },
     {
      "dir": "lib/wie/technical",
      "file": "11.jpg",
-     "w": 1536,
-     "h": 1536,
-     "event": "WIEspire"
+     "w": 590,
+     "h": 443,
+     "event": "4-Data Science Bootcamp"
     },
     {
      "dir": "lib/wie/technical",
      "file": "12.jpg",
+     "w": 5712,
+     "h": 4284,
+     "event": "5-IEEE GATEWAY"
+    }
+   ]
+  },
+  {
+   "title": "Professional",
+   "items": [
+    {
+     "dir": "lib/wie/professional",
+     "file": "01.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "13-Online Session - Personal Branding"
+    },
+    {
+     "dir": "lib/wie/professional",
+     "file": "02.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "16-IEEE DAY 2026 Online Session - From SDGs to Impact"
+    },
+    {
+     "dir": "lib/wie/professional",
+     "file": "03.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "9-Women in Freelance"
+    }
+   ]
+  },
+  {
+   "title": "STEM",
+   "items": [
+    {
+     "dir": "lib/wie/stem",
+     "file": "01.jpg",
      "w": 2048,
-     "h": 1365,
-     "event": "Tech4Health 2.0 (EMBS x CAS x WIE)"
+     "h": 1536,
+     "event": "10-PES Day School Visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "02.jpg",
+     "w": 960,
+     "h": 1280,
+     "event": "18-Star Program"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "03.jpg",
+     "w": 4000,
+     "h": 3000,
+     "event": "22-ies day school visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "04.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "6-TechTrek"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "05.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "7-Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "06.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "8-AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "10-PES Day School Visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "08.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "18-Star Program"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "09.jpg",
+     "w": 4000,
+     "h": 3000,
+     "event": "22-ies day school visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "10.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "6-TechTrek"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "11.jpg",
+     "w": 590,
+     "h": 443,
+     "event": "7-Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "12.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "8-AI For The Next Generation school visit"
+    }
+   ]
+  },
+  {
+   "title": "Humanitarian",
+   "items": [
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "01.jpg",
+     "w": 526,
+     "h": 526,
+     "event": "11-Blood Donation  campaign"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "02.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "11-HIV awareness"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "03.jpg",
+     "w": 590,
+     "h": 590,
+     "event": "19-WIE Pink"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 1153,
+     "event": "11-Blood Donation  campaign"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "05.jpg",
+     "w": 1440,
+     "h": 1920,
+     "event": "11-HIV awareness"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "06.jpg",
+     "w": 526,
+     "h": 526,
+     "event": "19-WIE Pink"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 1153,
+     "event": "11-Blood Donation  campaign"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "08.jpg",
+     "w": 1440,
+     "h": 1920,
+     "event": "11-HIV awareness"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "09.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "19-WIE Pink"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "10.jpg",
+     "w": 1344,
+     "h": 1004,
+     "event": "11-Blood Donation  campaign"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "11.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "11-HIV awareness"
+    },
+    {
+     "dir": "lib/wie/humanitarian",
+     "file": "12.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "19-WIE Pink"
+    }
+   ]
+  },
+  {
+   "title": "Non-Technical",
+   "items": [
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "01.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "14-WIE_s Booth at IEEE ENET_Com SB Opening Ceremony"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "02.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "17-IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "03.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "20-WIE ACT5.0 Booth"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "14-WIE_s Booth at IEEE ENET_Com SB Opening Ceremony"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "05.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "17-IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "06.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "20-WIE ACT5.0 Booth"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "14-WIE_s Booth at IEEE ENET_Com SB Opening Ceremony"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "08.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "17-IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "09.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "20-WIE ACT5.0 Booth"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "10.jpg",
+     "w": 2048,
+     "h": 1221,
+     "event": "14-WIE_s Booth at IEEE ENET_Com SB Opening Ceremony"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "11.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "17-IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/wie/non-technical",
+     "file": "12.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "20-WIE ACT5.0 Booth"
     }
    ]
   }

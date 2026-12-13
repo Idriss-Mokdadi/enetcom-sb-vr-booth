@@ -31,7 +31,7 @@ export async function loadMascotAssets(base = '') {
   const swoosh = svg.paths.flatMap(p => p.toShapes());
   const toShapes = (list) => new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg">${list.map(x => `<path d="${x}"/>`).join('')}</svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
   const icon = { building: toShapes(parts.building), swoosh: toShapes([d]) };
-  const img = new Image(); img.src = base + 'assets/logo/logo-white.svg';
+  const img = new Image(); img.src = base + 'assets/logo/logo-white.png';
   await img.decode();
   const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * img.naturalHeight / img.naturalWidth);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);

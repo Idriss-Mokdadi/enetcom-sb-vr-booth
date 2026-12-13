@@ -281,7 +281,7 @@ scene.add(startGate);
 const gateLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42 / 3.27), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
 {
   const img = new Image();
-  img.src = 'assets/logo/logo-white.svg';
+  img.src = 'assets/logo/logo-white.png';
   img.decode().then(() => {
     const c = document.createElement('canvas');
     c.width = 1024;
@@ -342,14 +342,29 @@ function waitForGaze() {
     camera.rotation.set(DESK_PITCH, 0, 0, 'YXZ');
     camera.updateMatrixWorld();
   }
-  camera.getWorldPosition(gateTmp);
-  const dir = new THREE.Vector3();
-  camera.getWorldDirection(dir);
-  dir.y = THREE.MathUtils.clamp(dir.y, -0.35, 0.35);
-  dir.normalize();
-  startGate.position.copy(gateTmp).addScaledVector(dir, 1.8);
-  startGate.lookAt(gateTmp);
+  placeGate();
   startGate.visible = true;
+}
+
+const gateDir = new THREE.Vector3();
+const gateTo = new THREE.Vector3();
+function headPose() {
+  const cam = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
+  cam.getWorldPosition(gateTmp);
+  cam.getWorldDirection(gateDir);
+  gateDir.y = THREE.MathUtils.clamp(gateDir.y, -0.35, 0.35);
+  gateDir.normalize();
+}
+function placeGate() {
+  headPose();
+  startGate.position.copy(gateTmp).addScaledVector(gateDir, 1.8);
+  startGate.lookAt(gateTmp);
+}
+function keepGateInView() {
+  headPose();
+  gateTo.copy(startGate.position).sub(gateTmp);
+  const far = Math.abs(gateTo.length() - 1.8) > 0.6;
+  if (far || gateTo.normalize().dot(gateDir) < 0.6) placeGate();
 }
 
 function finishIntro() {
@@ -547,6 +562,7 @@ renderer.setAnimationLoop(() => {
 
   if (introPlaying) {
     if (waiting) {
+      if (xr) keepGateInView();
       const k = 1 + 0.04 * Math.sin(time * 2.4);
       gateLogo.scale.setScalar(k);
     } else if (!frozen) {
