@@ -56,9 +56,13 @@ export function hintTexture(lines) {
   });
 }
 
-export function panelTexture(event, count) {
+const PANEL_PX = [1200, 500];
+export const PANEL_W = 1.8;
+export const PANEL_H = PANEL_W * (PANEL_PX[1] / PANEL_PX[0]);
+
+export function panelTexture(event) {
   const u = theme.current.ui;
-  return canvasTexture(1200, 640, (g, w, h) => {
+  return canvasTexture(PANEL_PX[0], PANEL_PX[1], (g, w, h) => {
     const pad = 14;
     const cut = 56;
     chamferPath(g, pad, pad, w - pad * 2, h - pad * 2, cut);
@@ -78,43 +82,35 @@ export function panelTexture(event, count) {
     g.moveTo(w - pad - cut - 170, pad);
     g.lineTo(w - pad - cut, pad);
     g.lineTo(w - pad, pad + cut);
-    g.lineTo(w - pad, pad + cut + 120);
+    g.lineTo(w - pad, pad + cut + 80);
     g.stroke();
     g.beginPath();
     g.moveTo(pad + cut + 170, h - pad);
     g.lineTo(pad + cut, h - pad);
     g.lineTo(pad, h - pad - cut);
-    g.lineTo(pad, h - pad - cut - 120);
+    g.lineTo(pad, h - pad - cut - 80);
     g.stroke();
 
-    const x = 92;
+    const x = 84;
     g.textAlign = 'left';
-    g.font = '700 30px Montserrat';
+    g.font = '700 32px Montserrat';
     setSpacing(g, 7);
     g.fillStyle = u.kicker;
-    g.fillText(event.kicker.toUpperCase(), x, 128);
+    g.fillText(event.kicker.toUpperCase(), x, 112);
 
     setSpacing(g, -1);
-    g.font = '800 92px Montserrat';
+    g.font = '800 96px Montserrat';
     g.fillStyle = u.text;
-    g.fillText(event.title, x, 238);
+    g.fillText(event.title, x, 220);
 
     g.fillStyle = '#ff6a00';
-    g.fillRect(x, 278, 96, 6);
+    g.fillRect(x, 258, 96, 6);
 
     setSpacing(g, 0);
-    g.font = '500 36px Montserrat';
+    g.font = '500 42px Montserrat';
     g.fillStyle = u.body;
     const lines = wrapLines(g, event.text, w - x * 2);
-    lines.slice(0, 3).forEach((l, i) => g.fillText(l, x, 350 + i * 52));
-
-    g.font = '700 26px Montserrat';
-    setSpacing(g, 6);
-    g.fillStyle = u.dim;
-    g.fillText(`${count} PHOTOS`, x, h - 76);
-    g.textAlign = 'right';
-    g.fillStyle = u.kicker;
-    g.fillText('LOOK AROUND  ⟲', w - 92, h - 76);
+    lines.slice(0, 3).forEach((l, i) => g.fillText(l, x, 328 + i * 56));
   });
 }
 

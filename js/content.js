@@ -33,7 +33,7 @@ const LIB = (id, fallback) => (LIBRARY[id] && LIBRARY[id].length ? LIBRARY[id].f
 
 export const SB = {
   id: 'sb', short: 'ENET\u2019Com SB', kicker: "IEEE ENET'COM", title: 'Student Branch',
-  text: 'The whole branch together: every event, challenge and team of the season.',
+  text: 'Teams Build Dreams.',
   logo: 'assets/logo/circular/SB.jpg', color: 0xff6a00, hex: '#ff6a00', theme: ['#1f74f0', '#e8561c'], planet: { ring: { a: 1.3, b: 1.7, tilt: 0.35 }, moons: [{ d: 1.95, s: 0.16, v: 0.5, tilt: 0.25 }, { d: 2.2, s: 0.11, v: -0.35, tilt: -0.4 }] },
   ampy: { mood: 'proud', line: 'This is our branch!' },
   categories: LIB('sb', [['open', 'ieeeday'], ['xtreme', 'syphize', 'cstam'], ['camp', 'eduweek', 'crescent']]),

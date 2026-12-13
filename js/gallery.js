@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PHOTOS } from './photos.generated.js';
-import { panelTexture, chamferFrameGeometry } from './ui.js';
+import { panelTexture, chamferFrameGeometry, PANEL_W, PANEL_H } from './ui.js';
 import { disposeTexture } from './textures.js';
 import { damp, ease, lerp } from './util.js';
 
@@ -76,8 +76,8 @@ export class Gallery {
     const shared = new Map();
     const base = `assets/photos/${event.id}`;
 
-    const panelMat = new THREE.MeshBasicMaterial({ map: panelTexture(event, photos.length), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6 * (640 / 1200)), panelMat);
+    const panelMat = new THREE.MeshBasicMaterial({ map: panelTexture(event), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W, PANEL_H), panelMat);
     placeOnRing(0, 1.66, 2.45, panel.position);
     panel.lookAt(this.eye());
     panel.scale.set(1, 0.001, 1);

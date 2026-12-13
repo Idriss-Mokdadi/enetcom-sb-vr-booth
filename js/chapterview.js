@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PHOTOS } from './photos.generated.js';
-import { panelTexture, chamferFrameGeometry, progressRingMaterial } from './ui.js';
+import { panelTexture, chamferFrameGeometry, progressRingMaterial, PANEL_W, PANEL_H } from './ui.js';
 import { disposeTexture, canvasTexture, setSpacing } from './textures.js';
 import { damp, lerp } from './util.js';
 import { ease } from './util.js';
@@ -344,8 +344,8 @@ export class ChapterView extends Gallery {
     total = clusters.reduce((n, c) => n + c.photos.length, 0);
 
     const panel = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.6, 1.6 * (640 / 1200)),
-      new THREE.MeshBasicMaterial({ map: panelTexture(ev, total), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
+      new THREE.PlaneGeometry(PANEL_W, PANEL_H),
+      new THREE.MeshBasicMaterial({ map: panelTexture(ev), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
     );
     ringPos(0, 2.8, 2.45, panel.position);
     panel.lookAt(eye);
