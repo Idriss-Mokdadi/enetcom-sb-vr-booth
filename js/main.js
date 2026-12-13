@@ -3,7 +3,6 @@ import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { SBCS, SB } from './content.js';
 import { createPlanets } from './planets.js';
 import { ChapterView } from './chapterview.js';
-import { AWARD_STYLES } from './awards.js';
 const EVENTS = [...SBCS, SB];
 import { PHOTOS } from './photos.generated.js';
 import { createEnvironment } from './environment.js';
@@ -408,30 +407,6 @@ function buildRestartLogo() {
   restartLogo = { g, mark, hit };
 }
 
-function buildAwardPicker() {
-  const box = document.createElement('div');
-  box.id = 'awardstyle';
-  box.innerHTML = '<b>Trophy style <kbd>T</kbd></b>';
-  const btns = AWARD_STYLES.map((st) => {
-    const b = document.createElement('button');
-    b.className = 'ghost';
-    b.textContent = st.label;
-    b.addEventListener('click', () => {
-      b.blur();
-      gallery.setAwardStyle(st.id);
-    });
-    box.appendChild(b);
-    return b;
-  });
-  const sync = () => btns.forEach((b, i) => b.classList.toggle('on', AWARD_STYLES[i].id === gallery.awardStyle));
-  sync();
-  gallery.onAwardStyle = sync;
-  document.body.appendChild(box);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 't' || e.key === 'T') gallery.cycleAwardStyle(e.shiftKey ? -1 : 1);
-  });
-}
-
 function finishIntro() {
   const stoppedAt = introT;
   introT = T.end;
@@ -544,7 +519,6 @@ async function boot() {
   world.add(extras.pano.credit);
   applyTheme(themeId);
   gallery = new ChapterView({ parent: world, tweens, input, queue, camera });
-  buildAwardPicker();
   startBoothRemote();
   world.add(comet);
   story = await createAmpyStory({ scene, world, camera, input, onRestart: () => restart() });

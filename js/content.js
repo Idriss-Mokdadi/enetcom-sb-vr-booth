@@ -1,4 +1,4 @@
-import { LIBRARY, AWARDS } from './library.generated.js';
+import { LIBRARY } from './library.generated.js';
 
 export const BRAND = {
   navy: '#0f2c52',
@@ -36,7 +36,6 @@ export const SB = {
   text: 'The whole branch together: every event, challenge and team of the season.',
   logo: 'assets/logo/circular/SB.jpg', color: 0xff6a00, hex: '#ff6a00', theme: ['#1f74f0', '#e8561c'], planet: { ring: { a: 1.3, b: 1.7, tilt: 0.35 }, moons: [{ d: 1.95, s: 0.16, v: 0.5, tilt: 0.25 }, { d: 2.2, s: 0.11, v: -0.35, tilt: -0.4 }] },
   ampy: { mood: 'proud', line: 'This is our branch!' },
-  awards: AWARDS.sb || [],
   categories: LIB('sb', [['open', 'ieeeday'], ['xtreme', 'syphize', 'cstam'], ['camp', 'eduweek', 'crescent']]),
   board: BOARD('#ff6a00'),
 };
@@ -55,6 +54,6 @@ export const SBCS = [
     id: c.id, short: c.short, kicker: 'IEEE', title: `${c.short} ${c.unit}`, text: `${c.full}. Our chapter's work, projects and team.`,
     logo: c.logo, color: c.color, hex, theme: c.theme, planet: c.planet,
     ampy: { mood: 'cheer', line: `${c.short} chapter!` },
-    categories: LIB(c.id, c.cats), awards: AWARDS[c.id] || [], board: BOARD(hex),
+    categories: LIB(c.id, c.cats), board: BOARD(hex),
   };
 });

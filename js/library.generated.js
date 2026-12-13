@@ -1750,91 +1750,131 @@ export const LIBRARY = {
    ]
   },
   {
-   "title": "Projects & Awards",
+   "title": "Projects",
    "items": [
     {
-     "dir": "lib/iespes/projects-awards",
+     "dir": "lib/iespes/projects",
      "file": "01.jpg",
-     "w": 1254,
-     "h": 1254,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "02.jpg",
      "w": 1920,
      "h": 640,
-     "event": "IES Hubs and Nodes"
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
-     "dir": "lib/iespes/projects-awards",
+     "dir": "lib/iespes/projects",
+     "file": "02.jpg",
+     "w": 1254,
+     "h": 1254,
+     "event": "ENERGY Balance TN"
+    },
+    {
+     "dir": "lib/iespes/projects",
      "file": "03.jpg",
      "w": 1611,
      "h": 2395,
-     "event": "other Project images"
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
-     "dir": "lib/iespes/projects-awards",
+     "dir": "lib/iespes/projects",
      "file": "04.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "05.jpg",
-     "w": 1811,
-     "h": 2701,
-     "event": "IES Hubs and Nodes"
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "06.jpg",
-     "w": 780,
-     "h": 2822,
-     "event": "other Project images"
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "07.jpg",
-     "w": 1611,
-     "h": 2395,
-     "event": "IES Hubs and Nodes"
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "08.jpg",
-     "w": 1920,
-     "h": 640,
-     "event": "other Project images"
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "09.jpg",
-     "w": 1280,
-     "h": 960,
-     "event": "IES Hubs and Nodes"
-    },
-    {
-     "dir": "lib/iespes/projects-awards",
-     "file": "10.jpg",
      "w": 1118,
      "h": 1010,
-     "event": "other Project images"
+     "event": "ENERGY Balance TN"
     },
     {
-     "dir": "lib/iespes/projects-awards",
+     "dir": "lib/iespes/projects",
+     "file": "05.jpg",
+     "w": 780,
+     "h": 2822,
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
+    },
+    {
+     "dir": "lib/iespes/projects",
+     "file": "06.jpg",
+     "w": 1595,
+     "h": 1010,
+     "event": "ENERGY Balance TN"
+    },
+    {
+     "dir": "lib/iespes/projects",
+     "file": "07.jpg",
+     "w": 1811,
+     "h": 2701,
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
+    },
+    {
+     "dir": "lib/iespes/projects",
+     "file": "08.jpg",
+     "w": 1917,
+     "h": 1197,
+     "event": "ENERGY Balance TN"
+    },
+    {
+     "dir": "lib/iespes/projects",
+     "file": "09.jpg",
+     "w": 1920,
+     "h": 640,
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
+    },
+    {
+     "dir": "lib/iespes/projects",
+     "file": "10.jpg",
+     "w": 1917,
+     "h": 1197,
+     "event": "ENERGY Balance TN"
+    },
+    {
+     "dir": "lib/iespes/projects",
      "file": "11.jpg",
-     "w": 1917,
-     "h": 1197,
-     "event": "other Project images"
+     "w": 1811,
+     "h": 2701,
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
-     "dir": "lib/iespes/projects-awards",
+     "dir": "lib/iespes/projects",
      "file": "12.jpg",
-     "w": 1917,
-     "h": 1197,
-     "event": "other Project images"
+     "w": 1611,
+     "h": 2395,
+     "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
+    }
+   ]
+  },
+  {
+   "title": "Awards",
+   "items": [
+    {
+     "dir": "lib/iespes/awards",
+     "file": "01.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "Best IES Day 2025 Video Contest"
+    },
+    {
+     "dir": "lib/iespes/awards",
+     "file": "02.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE PES High Performing Student Branch Chapter 2025"
+    },
+    {
+     "dir": "lib/iespes/awards",
+     "file": "03.jpg",
+     "w": 1280,
+     "h": 960,
+     "event": "IES Hubs and Nodes First Place"
+    },
+    {
+     "dir": "lib/iespes/awards",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 2048,
+     "event": "IES Hubs and Nodes Local Winners"
+    },
+    {
+     "dir": "lib/iespes/awards",
+     "file": "05.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": "PESTGM 7.0 Best Media Event Award"
     }
    ]
   }
@@ -2314,43 +2354,4 @@ export const LIBRARY = {
    ]
   }
  ]
-};
-export const AWARDS = {
- "sb": [],
- "cass": [],
- "cs": [],
- "embs": [],
- "ias": [],
- "iespes": [
-  {
-   "dir": "lib/iespes/awards",
-   "file": "01.jpg",
-   "w": 2000,
-   "h": 2000,
-   "title": "Best IES Day 2025 Video Contest"
-  },
-  {
-   "dir": "lib/iespes/awards",
-   "file": "02.jpg",
-   "w": 2000,
-   "h": 2000,
-   "title": "IEEE PES High Performing Student Branch Chapter 2025"
-  },
-  {
-   "dir": "lib/iespes/awards",
-   "file": "03.jpg",
-   "w": 2048,
-   "h": 2048,
-   "title": "IES Hubs and Nodes Local Winners"
-  },
-  {
-   "dir": "lib/iespes/awards",
-   "file": "04.jpg",
-   "w": 2048,
-   "h": 1365,
-   "title": "PESTGM 7.0 Best Media Event Award"
-  }
- ],
- "ras": [],
- "wie": []
 };
