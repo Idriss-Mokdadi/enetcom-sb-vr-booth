@@ -115,6 +115,7 @@ let introEndTime = 0;
 let logo, timeline, gallery, trailA, trailB, trailZ, story, photos;
 const PHOTO_HOLD = STORY.paint[0];
 const PHOTO_RESUME = STORY.paint[1] + 0.06;
+const PHOTO_SPIN = STORY.logoIn - 0.3;
 let curveA, curveB, curveZ;
 const comet = new THREE.Group();
 const cometGlow = new THREE.Sprite(registerGlow(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff7a1a, transparent: true, depthWrite: false, toneMapped: false })));
@@ -586,6 +587,9 @@ window.__booth = {
   get photos() {
     return photos;
   },
+  get camera() {
+    return camera;
+  },
   finish() {
     frozen = false;
     finishIntro();
@@ -620,8 +624,11 @@ renderer.setAnimationLoop(() => {
       if (xr) keepGateInView();
       const k = 1 + 0.04 * Math.sin(time * 2.4);
       gateLogo.scale.setScalar(k);
-    } else if (!frozen) {
-      if (photos.active) {
+    } else {
+      photos.preSpin(variant.id === 'ampy' && (photos.active || (introT >= PHOTO_SPIN && introT < PHOTO_HOLD + 0.01)));
+      extras.pano.sphere.rotation.y = extras.pano.sphere.userData.rot0 - photos.spin;
+      if (frozen) {
+      } else if (photos.active) {
         if (photos.update(dt)) {
           introT = PHOTO_RESUME;
           applyIntro(introT);

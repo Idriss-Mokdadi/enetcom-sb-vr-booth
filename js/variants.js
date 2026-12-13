@@ -354,6 +354,78 @@ const PH = 2048;
 const SIGN = { x: 2256, y: 1067 };
 const SIGN_FRAME = [2205, 972, 2307, 1161];
 const FACADE_BOTTOM = 1180;
+const PANEL = [[2204.4, 974], [2296, 981], [2307.6, 1150], [2213, 1161]];
+const PANEL_H = (() => {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = PANEL;
+  const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  return new THREE.Matrix3().set(x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1);
+})();
+const PANEL_INV = PANEL_H.clone().invert();
+const PANEL_C = { x: 2255.3, y: 1066.5 };
+export function panelPoint(s, t, dist, target = new THREE.Vector3()) {
+  const v = new THREE.Vector3(s, t, 1).applyMatrix3(PANEL_H);
+  return pxDir(v.x / v.z, v.y / v.z, target).multiplyScalar(dist).add(EYE);
+}
+
+function drawPanelArt(c) {
+  const W = c.width;
+  const H = c.height;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+  const k = (W * 0.9) / 1024;
+  const top = H * 0.555 - 0.82 * 420 * k;
+  x.save();
+  x.filter = 'blur(7px)';
+  x.fillStyle = 'rgba(206,213,224,0.94)';
+  x.fillRect(W * 0.07, top + 10 * k, W * 0.86, 420 * k * 0.98);
+  x.restore();
+  x.save();
+  x.translate(W * 0.05, top);
+  x.scale(k, k);
+  const squares = [];
+  for (let i = 0; i < 13; i++) {
+    for (let r = 0; r < 4; r++) {
+      if ((i * 7 + r * 5) % 9 === 0 || (r === 3 && i > 7) || (r === 0 && i < 2)) continue;
+      squares.push({ x: 200 + i * 33 + r * 12, y: 228 - i * 11.5 - r * 30, s: 30 - i * 1.7 - r * 1.5 });
+    }
+  }
+  x.lineJoin = 'round';
+  x.beginPath();
+  x.moveTo(470, 78);
+  x.bezierCurveTo(700, 10, 1010, 40, 1000, 250);
+  x.quadraticCurveTo(995, 300, 965, 345);
+  x.quadraticCurveTo(990, 260, 960, 175);
+  x.bezierCurveTo(910, 70, 700, 50, 470, 78);
+  x.closePath();
+  x.lineWidth = 12;
+  x.strokeStyle = '#ffffff';
+  x.stroke();
+  x.fillStyle = '#f26a10';
+  x.fill();
+  for (const q of squares) {
+    x.fillStyle = '#ffffff';
+    x.fillRect(q.x - 4, q.y - 4, q.s + 8, q.s + 8);
+    x.fillStyle = '#f26a10';
+    x.fillRect(q.x, q.y, q.s, q.s);
+  }
+  x.font = '800 168px Montserrat, sans-serif';
+  const sc = 900 / x.measureText("ENET'COM").width;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.translate(W * 0.05, top);
+  x.scale(k, k);
+  x.transform(sc, 0, -0.24 * sc, 1, 70, 0);
+  x.font = '800 168px Montserrat, sans-serif';
+  x.lineWidth = 14 / sc;
+  x.strokeStyle = '#ffffff';
+  x.strokeText("ENET'COM", 0, 380);
+  x.fillStyle = '#0d2a55';
+  x.fillText("ENET'COM", 0, 380);
+  x.restore();
+}
+
 const LOGO_AT = new THREE.Vector3(0, 1.72, -4.2);
 const AZ0 = deg(FACADE.az);
 const BLD = { x0: 2080, x1: 2335, y0: 948, y1: 1170, top: 920, bottom: 1185 };
@@ -409,7 +481,9 @@ const PANO_CREDIT = 'Google Earth  ·  Imagery: Airbus, Maxar Technologies, Land
 const PANO_FRAG = /* glsl */ `
   #define SIGN_U0 0.541016
   #define SIGN_U1 0.560547
-  uniform sampler2D map, maskT, bldT;
+  uniform sampler2D map, maskT, bldT, uArt;
+  uniform mat3 uPanelH;
+  uniform float uArtOn, uArtP, uArtDone;
   uniform float uOpacity, uDim, uPing, uGlow, uTime, uNight, uStars, uWin, uWinOff, uFlow, uSign, uSignP, uScar, uZoom, uStreak, uFrame, uPortal, uFloorV, uSpot, uScan, uHole, uDimK;
   uniform vec2 uC, uWipe, uSC; uniform vec4 uFrameR, uBld, uBldR;
   varying vec2 vUv;
@@ -520,7 +594,37 @@ const PANO_FRAG = /* glsl */ `
       col = mix(col, col * 0.2 + vec3(0.5, 0.12, 0.02) * (0.4 + 0.3 * sin(uTime * 13.0 + suv.x * 900.0)), art * uScar);
     }
 
-    if (uFrame > 0.0 || uPortal > 0.0) {
+    if (uArtOn > 0.0 || uPortal > 0.0 || uFrame > 0.0) {
+      vec3 hp = uPanelH * vec3(suv.x * 4096.0, (1.0 - suv.y) * 2048.0, 1.0);
+      vec2 pq = hp.xy / hp.z;
+      float ex = min(pq.x, 1.0 - pq.x) * 0.52;
+      float ey = min(pq.y, 1.0 - pq.y);
+      float pe = min(ex, ey);
+      float inP = smoothstep(-0.002, 0.004, pe);
+      if (uArtOn > 0.0 && inP > 0.0) {
+        vec4 A = texture2D(uArt, vec2(clamp(pq.x, 0.0, 1.0), 1.0 - clamp(pq.y, 0.0, 1.0)));
+        float rv = clamp((uArtP - pq.x) / 0.025 + 0.5, 0.0, 1.0);
+        float glow = uArtDone * (0.75 + 0.25 * sin(uTime * 5.0));
+        vec3 ac = A.rgb + vec3(1.0, 0.45, 0.1) * glow * 0.35 * smoothstep(0.3, 0.9, A.a);
+        col = mix(col, ac, A.a * rv * uArtOn * inP);
+        float band = smoothstep(0.38, 0.44, pq.y) * smoothstep(0.62, 0.57, pq.y);
+        col += vec3(1.0, 0.55, 0.15) * exp(-pow((pq.x - uArtP) / 0.012, 2.0)) * band * uArtOn * (1.0 - step(1.0, uArtP)) * 0.9;
+      }
+      if (uPortal > 0.0 || uFrame > 0.0) {
+        float pr = length((pq - 0.5) * vec2(0.52, 1.0));
+        float rad = uPortal * 0.62;
+        float open = smoothstep(rad, rad - 0.03, pr) * inP;
+        float ps = step(0.985, hash(floor(vUv * vec2(1400.0, 700.0))));
+        vec3 deep = mix(vec3(0.012, 0.035, 0.1), vec3(0.004, 0.012, 0.04), smoothstep(0.0, 0.5, pr));
+        deep += vec3(0.85, 0.9, 1.0) * ps * 0.9;
+        deep += vec3(1.0, 0.48, 0.12) * exp(-max(pe, 0.0) / 0.035) * 0.45;
+        col = mix(col, deep, open);
+        col += vec3(1.0, 0.52, 0.14) * exp(-pow((pr - rad) / 0.012, 2.0)) * inP * step(0.001, uPortal) * (1.0 - smoothstep(0.9, 1.0, uPortal));
+        col += vec3(1.0, 0.52, 0.14) * (exp(-pow(pe / 0.006, 2.0)) * 1.8 + exp(-abs(pe) / 0.02) * 0.35) * uFrame;
+      }
+    }
+
+    if (false) {
       vec2 cen = (uFrameR.xy + uFrameR.zw) * 0.5;
       vec2 hs = (uFrameR.zw - uFrameR.xy) * 0.5 * vec2(2.0, 1.0);
       vec2 q = abs(vec2((fract(suv.x - cen.x + 0.5) - 0.5) * 2.0, suv.y - cen.y)) - hs;
@@ -573,6 +677,9 @@ function resetPano(P) {
   u.uSpot.value = 0;
   u.uScan.value = 0;
   u.uHole.value = 0;
+  u.uArtOn.value = 0;
+  u.uArtP.value = 0;
+  u.uArtDone.value = 0;
   u.uC.value.set(FACADE.u, FACADE.v);
 }
 
@@ -629,6 +736,7 @@ function makePano() {
       uFrameR: { value: new THREE.Vector4(SIGN_FRAME[0] / PW, 1 - SIGN_FRAME[3] / PH, SIGN_FRAME[2] / PW, 1 - SIGN_FRAME[1] / PH) },
       uFloorV: { value: 1 - FACADE_BOTTOM / PH },
       uSpot: { value: 0 }, uScan: { value: 0 }, uHole: { value: 0 }, uDimK: { value: 0.9 }, bldT: { value: null },
+      uArt: { value: null }, uPanelH: { value: PANEL_INV }, uArtOn: { value: 0 }, uArtP: { value: 0 }, uArtDone: { value: 0 },
       uBldR: { value: new THREE.Vector4(0, 0, 0, 0) },
       uBld: { value: new THREE.Vector4(BLD.x0 / PW, 1 - BLD.bottom / PH, BLD.x1 / PW, 1 - BLD.top / PH) },
     },
@@ -640,6 +748,7 @@ function makePano() {
   });
   const sphere = new THREE.Mesh(geo, mat);
   sphere.rotation.y = -Math.PI / 2 + AZ0;
+  sphere.userData.rot0 = sphere.rotation.y;
   sphere.position.set(0, 1.6, 0);
   sphere.renderOrder = -20;
   sphere.visible = false;
@@ -1199,15 +1308,16 @@ export const STORY = {
   W: 7.5,
   hold: [14.5, 6.5],
   F: PANO_LEN + 14,
-  sign: [PANO_LEN + 14.4, PANO_LEN + 18.4],
-  splat: 43.2,
-  logoIn: 43.7,
-  wipe: [44.9, 47.1],
+  sign: [PANO_LEN + 13.3, PANO_LEN + 17.8],
+  portal: [PANO_LEN + 18.8, PANO_LEN + 19.9],
+  enter: [PANO_LEN + 20.1, PANO_LEN + 22.3],
+  logoIn: PANO_LEN + 22.1,
+  zoomMax: 40,
   paint: [47.9, 51.9],
   plugAt: 52.2,
   plugged: 54.0,
   edge: [-1.7, 1.75],
-  zoom: 3.2,
+  zoom: 1,
 };
 export function videoTime(t) {
   const [h0, len] = STORY.hold;
@@ -1241,7 +1351,7 @@ export const VARIANTS = [
       const L = PANO_LEN;
       const tv = videoTime(t);
       const held = t >= STORY.hold[0] && t < STORY.hold[0] + STORY.hold[1];
-      const live = t >= STORY.W && t < STORY.logoIn;
+      const live = t >= STORY.W && t < STORY.logoIn + 0.8;
       P.sphere.visible = live;
       P.credit.visible = live && tv < L;
       if (tv < 0) {
@@ -1252,11 +1362,28 @@ export const VARIANTS = [
         if (P.video.readyState >= 1 && Math.abs(P.video.currentTime - tv) > 0.05) P.video.currentTime = tv;
       } else syncPano(P, tv, L);
       const u = P.mat.uniforms;
-      u.uOpacity.value = seg(t - STORY.W, 0, 0.8);
+      u.uOpacity.value = seg(t - STORY.W, 0, 0.8) * (1 - seg(t, STORY.logoIn - 0.15, STORY.logoIn + 0.75));
       u.uTime.value = time;
       u.uSign.value = 0;
-      u.uZoom.value = 1 + (STORY.zoom - 1) * ease.inOutCubic(seg(t, STORY.F - 1.2, STORY.F));
-      u.uSignP.value = t < STORY.sign[0] ? 0 : t > STORY.sign[1] ? 9 : seg(t, ...STORY.sign);
+      const en = seg(t, ...STORY.enter);
+      u.uZoom.value = 1 + (STORY.zoomMax - 1) * ease.inCubic(en);
+      u.uStreak.value = ease.inCubic(en) * (1 - seg(t, STORY.logoIn, STORY.logoIn + 0.6));
+      if (t >= STORY.sign[0] - 1) {
+        if (!u.uArt.value) {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 1000;
+          drawPanelArt(c);
+          u.uArt.value = new THREE.CanvasTexture(c);
+          u.uArt.value.colorSpace = THREE.SRGBColorSpace;
+          u.uArt.value.anisotropy = 8;
+        }
+        u.uArtOn.value = seg(t, STORY.F - 0.3, STORY.F + 0.15);
+        u.uArtP.value = lerp(-0.06, 1.04, seg(t, ...STORY.sign));
+        u.uArtDone.value = seg(t, STORY.sign[1], STORY.sign[1] + 0.5);
+        u.uPortal.value = ease.inOutCubic(seg(t, ...STORY.portal));
+        u.uFrame.value = seg(t, STORY.portal[0] - 0.5, STORY.portal[0] + 0.2);
+      }
       P.credit.material.opacity = 0.6 * seg(tv, 0, 0.6) * (1 - seg(tv, L - 1.4, L));
       const [p0, p1] = STORY.paint;
       const painting = t <= p1;

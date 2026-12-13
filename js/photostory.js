@@ -10,7 +10,9 @@ const CELLS = COLS * ROWS;
 const MAX_CELLS = 48;
 const KNOB = 0.24;
 const THICK = 0.035;
-const FLY_SCALE = 0.95;
+const CARD_W = 1.45;
+const CARD_HMAX = 1.15;
+const KN = [[0, 26, -90], [0.32, 6, -12], [0.8, 2.6, -6], [1, 0, -22]];
 const RING_SCALE = 0.4;
 const RING_R = 1.6;
 const RING_D = 3.2;
@@ -22,6 +24,18 @@ const PI = Math.PI;
 const TRAVEL = PI;
 const FINAL = 0;
 const V = THREE.Vector3;
+
+function travelZ(u) {
+  let i = 0;
+  while (i < KN.length - 2 && u > KN[i + 1][0]) i++;
+  const [u0, z0, m0] = KN[i];
+  const [u1, z1, m1] = KN[i + 1];
+  const h = u1 - u0;
+  const s = clamp((u - u0) / h, 0, 1);
+  const s2 = s * s;
+  const s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * z0 + (s3 - 2 * s2 + s) * h * m0 + (-2 * s3 + 3 * s2) * z1 + (s3 - s2) * h * m1;
+}
 
 function rng(seed) {
   let s = seed;
@@ -77,7 +91,7 @@ const capVert = /* glsl */ `
 const capFrag = /* glsl */ `
   uniform sampler2D uPhoto, uLogo;
   uniform vec4 uBB, uCrop, uCell, uBox;
-  uniform float uSat, uOpacity, uDim;
+  uniform float uSat, uOpacity, uDim, uBack;
   varying vec2 vXY;
   varying float vNz;
   varying vec3 vN;
@@ -99,6 +113,7 @@ const capFrag = /* glsl */ `
       #ifdef TONE_MAPPING
         logoCol = toneMapping(logoCol);
       #endif
+      logoCol = mix(vec3(dot(logoCol, vec3(0.299, 0.587, 0.114)) * 0.5 + 0.03), logoCol, uBack);
       col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, L.a);
       a *= mix(0.82, 1.0, L.a);
     } else {
@@ -109,7 +124,7 @@ const capFrag = /* glsl */ `
   }
 `;
 
-function maskPatch(mat, u) {
+function maskPatch(mat, u, additive) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = 'varying vec3 vWPos;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -122,7 +137,7 @@ function maskPatch(mat, u) {
           vec2 g = clamp(floor((lp.xy - uBox.xy) / uBox.zw * uGrid), vec2(0.0), uGrid - 1.0);
           float f = uFill[int(g.y) * int(uGrid.x) + int(g.x)];
           float l = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 grey = vec3(l * 0.6 + 0.035) * vec3(0.92, 0.95, 1.0);
+          vec3 grey = ${additive ? 'vec3(0.0)' : 'vec3(l * 0.5 + 0.03)'};
           gl_FragColor.rgb = mix(grey, gl_FragColor.rgb, f) + uGlint * f * vec3(1.0, 0.75, 0.5) * 0.3;
         }
         #include <dithering_fragment>`
@@ -131,14 +146,17 @@ function maskPatch(mat, u) {
   mat.needsUpdate = true;
 }
 
-function yearTexture(year) {
-  return canvasTexture(512, 160, (g, w, h) => {
+function captionTexture(title, year) {
+  return canvasTexture(1024, 96, (g, w, h) => {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = '600 96px Montserrat';
-    if ('letterSpacing' in g) g.letterSpacing = '16px';
-    g.fillStyle = 'rgba(230,238,248,0.9)';
-    g.fillText(String(year), w / 2 + 8, h / 2 + 4);
+    g.font = '700 54px Montserrat';
+    g.fillStyle = '#0d2a55';
+    g.fillText(title, w / 2 - 70, h / 2 + 3);
+    const tw = g.measureText(title).width;
+    g.font = '600 46px Montserrat';
+    g.fillStyle = '#e8650f';
+    g.fillText(String(year), w / 2 + tw / 2 - 10 + 40, h / 2 + 3);
   });
 }
 
@@ -171,13 +189,6 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
   group.visible = false;
   world.add(group);
 
-  const blink = new THREE.Mesh(
-    new THREE.SphereGeometry(0.3, 20, 12),
-    new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false })
-  );
-  blink.renderOrder = 9999;
-  blink.visible = false;
-  camera.add(blink);
 
   const dustN = 200;
   const dustPos = new Float32Array(dustN * 3);
@@ -197,16 +208,6 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     }
   }
 
-  const years = [];
-  GROUPS.forEach((it, i) => {
-    if (i === 0 || GROUPS[i - 1].year !== it.year) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2 * (160 / 512)), new THREE.MeshBasicMaterial({ map: yearTexture(it.year), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-      m.visible = false;
-      group.add(m);
-      years.push({ m, first: i });
-    }
-  });
-
   const eye = new V(0, 1.6, 0);
   const eyeW = new V();
   const base = { pos: new V(), rotY: 0 };
@@ -223,6 +224,7 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
   let sch = null;
   let state = null;
   let spin = 0;
+  let pre = false;
 
   function setSpin(phi) {
     spin = phi;
@@ -230,6 +232,12 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     tmp.copy(base.pos).sub(eyeW).applyAxisAngle(UP, phi);
     world.position.set(eyeW.x + tmp.x, base.pos.y, eyeW.z + tmp.z);
     world.updateMatrixWorld(true);
+  }
+
+  function capture() {
+    camera.getWorldPosition(eyeW);
+    base.pos.copy(world.position);
+    base.rotY = world.rotation.y;
   }
 
   function at(phi, x, y, z, out = new V()) {
@@ -320,21 +328,25 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       uGlint: { value: 0 },
     };
     const clones = new Map();
-    for (const o of [...logo.pieces, logo.swoosh]) {
-      const mesh = o.userData.mesh || o;
+    logo.root.traverse((mesh) => {
+      if (!mesh.isMesh) return;
       const orig = mesh.material;
-      const list = (Array.isArray(orig) ? orig : [orig]).map((m) => {
+      const arr = Array.isArray(orig) ? orig : [orig];
+      if (arr.some((m) => m.isShaderMaterial)) return;
+      const list = arr.map((m) => {
         if (!clones.has(m)) {
           const c = m.clone();
           c.clippingPlanes = null;
-          maskPatch(c, maskU);
+          const add = m.blending === THREE.AdditiveBlending;
+          maskPatch(c, maskU, add);
+          c.customProgramCacheKey = () => 'photoMask' + (add ? 'A' : 'S');
           clones.set(m, c);
         }
         return clones.get(m);
       });
       swapped.push({ mesh, orig });
       mesh.material = Array.isArray(orig) ? list : list[0];
-    }
+    });
     swapped.clones = [...clones.values()];
   }
 
@@ -384,6 +396,7 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
           uSat: { value: 1 },
           uOpacity: { value: 1 },
           uDim: { value: 1 },
+          uBack: { value: 0 },
         },
         vertexShader: capVert,
         fragmentShader: capFrag,
@@ -392,15 +405,39 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.visible = false;
       group.add(mesh);
+      let cwid = CARD_W;
+      let chei = CARD_W / ia;
+      if (chei > CARD_HMAX) {
+        chei = CARD_HMAX;
+        cwid = chei * ia;
+      }
+      const card = new THREE.Group();
+      const cardMats = [
+        new THREE.MeshBasicMaterial({ color: 0xf3f0e9, transparent: true, toneMapped: false }),
+        new THREE.MeshBasicMaterial({ map: textures[k], transparent: true, toneMapped: false }),
+        new THREE.MeshBasicMaterial({ map: captionTexture(it.title, it.year), transparent: true, depthWrite: false, toneMapped: false }),
+      ];
+      const frame = new THREE.Mesh(new THREE.PlaneGeometry(cwid + 0.07, chei + 0.24), cardMats[0]);
+      frame.position.set(0, -0.085, -0.004);
+      const pic = new THREE.Mesh(new THREE.PlaneGeometry(cwid, chei), cardMats[1]);
+      const cap = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(cwid, 1.3), Math.min(cwid, 1.3) * (96 / 1024)), cardMats[2]);
+      cap.position.set(0, -chei / 2 - 0.1, 0.002);
+      pic.renderOrder = 1;
+      cap.renderOrder = 2;
+      card.add(frame, pic, cap);
+      card.visible = false;
+      group.add(card);
       const pr = rng(900 + k * 13);
       const side = k % 2 === 0 ? -1 : 1;
       out.push({
-        k, cell, mesh, mat, cx, cy, cw,
-        passX: side * lerp(1.05, 1.5, pr()),
-        passY: lerp(-0.3, 0.45, pr()),
-        startX: side * lerp(1.6, 3.2, pr()),
-        startY: lerp(-0.6, 1.1, pr()),
-        roll: (pr() - 0.5) * 0.28,
+        k, cell, mesh, mat, cx, cy, cw, side, card, cardMats,
+        flyS: CARD_W / bbW,
+        nearX: side * lerp(0.95, 1.1, pr()),
+        passX: side * lerp(1.25, 1.4, pr()),
+        passY: lerp(-0.12, 0.18, pr()),
+        startX: side * lerp(1.8, 3.0, pr()),
+        startY: lerp(-0.4, 1.2, pr()),
+        roll: (pr() - 0.5) * 0.12,
       });
     }
     return out;
@@ -409,12 +446,12 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
   function schedule() {
     const travel = [];
     const n = pieces.length;
-    let t = 1.9;
+    let t = 1.2;
     for (let k = 0; k < n; k++) {
       const u = k / Math.max(1, n - 1);
-      const dur = lerp(4.6, 2.7, ease.inOutSine(u));
+      const dur = lerp(7.0, 5.6, ease.inOutSine(u));
       travel.push({ launch: t, dur });
-      t += lerp(1.0, 0.3, ease.inOutSine(u));
+      t += lerp(1.75, 1.05, ease.inOutSine(u));
     }
     const last = travel[n - 1];
     const lastPass = last.launch + last.dur;
@@ -438,20 +475,22 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
   }
 
   function start() {
-    camera.getWorldPosition(eyeW);
+    if (!pre) {
+      capture();
+      setSpin(PI);
+    }
     world.updateMatrixWorld(true);
     eye.copy(world.worldToLocal(eyeW.clone()));
     eye.y = clamp(eye.y, 1.1, 1.9);
-    base.pos.copy(world.position);
-    base.rotY = world.rotation.y;
-    spin = 0;
     renderLogo();
     patchLogo();
     pieces = makePieces();
     sch = schedule();
-    logo.root.visible = false;
+    logo.root.visible = true;
     group.visible = true;
     state.started = true;
+    state.flipped = true;
+    story.cameoTo(at(PI, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - PI, k: 2.2 });
   }
 
   function say(key, t0, mood, line) {
@@ -509,21 +548,30 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     const tr = sch.travel[p.k];
     const fl = sch.fills[p.k];
     const m = p.mesh;
+    const c = p.card;
     if (t < tr.launch || !state.flipped) {
+      m.visible = false;
+      c.visible = false;
+      return;
+    }
+    const tPass = tr.launch + tr.dur;
+    if (t < tPass + 0.4) {
+      const u = (t - tr.launch) / tr.dur;
+      const z = u <= 1 ? travelZ(u) : -(t - tPass) * 3.2;
+      const a = ease.inOutSine(seg(26 - z, 0, 20));
+      const x = lerp(p.startX, p.nearX, a) + (p.passX - p.nearX) * ease.inOutSine(seg(6 - z, 0, 6));
+      at(TRAVEL, x, lerp(p.startY, p.passY, a), -z, c.position);
+      c.visible = true;
+      c.lookAt(eyeW);
+      c.rotateZ(p.roll + 0.02 * Math.sin(t * 0.7 + p.k));
+      const o = seg(26 - z, 0, 3.5) * (1 - seg(t, tPass, tPass + 0.4));
+      for (const mt of p.cardMats) mt.opacity = o;
+    } else c.visible = false;
+    if (t < tPass) {
       m.visible = false;
       return;
     }
     m.visible = true;
-    const tPass = tr.launch + tr.dur;
-    if (t < tPass) {
-      const u = (t - tr.launch) / tr.dur;
-      const z = lerp(28, 0, u);
-      at(TRAVEL, lerp(p.startX, p.passX, u), lerp(p.startY, p.passY, u), -z, m.position);
-      m.rotation.set(0, PI, p.roll + 0.03 * Math.sin(t * 0.8 + p.k));
-      m.scale.setScalar(FLY_SCALE);
-      setLook(p, 1, seg(z, 28, 23), 1);
-      return;
-    }
     ringSlot(p, t, ring);
     if (t < fl.at) {
       const fu = seg(t, tPass, tPass + 2.1);
@@ -534,8 +582,8 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       bezier(P0, P1, P2, ring, e, m.position);
       const turnU = ease.inOutSine(seg(fu, 0.1, 0.85));
       m.rotation.set(0, PI + PI * turnU, p.roll * (1 - turnU) + 0.025 * Math.sin(t * 1.1 + p.k));
-      m.scale.setScalar(lerp(FLY_SCALE, RING_SCALE, ease.inOutCubic(seg(fu, 0.05, 0.9))));
-      setLook(p, 1 - ease.inOutSine(seg(fu, 0.3, 1)), 1, lerp(1, 0.88, fu));
+      m.scale.setScalar(lerp(p.flyS, RING_SCALE, ease.inOutCubic(seg(fu, 0.05, 0.9))));
+      setLook(p, 1 - ease.inOutSine(seg(fu, 0, 0.3)), seg(t, tPass, tPass + 0.4), lerp(1, 0.88, fu));
       return;
     }
     if (!p.from) p.from = { pos: m.position.clone(), roll: m.rotation.z, s: m.scale.x };
@@ -552,12 +600,14 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       m.rotation.set(0, 2 * PI + PI * flip, p.from.roll * (1 - flip));
       m.scale.setScalar(lerp(p.from.s, sCell, ease.inOutCubic(seg(u, 0, 0.9))));
       setLook(p, ease.inOutSine(seg(u, 0, 0.5)), 1, lerp(0.88, 1, u));
+      p.mat.uniforms.uBack.value = ease.inOutSine(seg(u, 0.35, 0.95));
       return;
     }
     const sink = ease.inCubic(seg(t, land + 0.12, land + 0.5));
     m.position.copy(target);
     m.position.z -= 0.025 * sink * logo.root.scale.x;
     m.rotation.set(0, 3 * PI, 0);
+    p.mat.uniforms.uBack.value = 1;
     m.scale.setScalar(sCell * (1 + 0.05 * Math.sin(PI * seg(t, land, land + 0.14))));
     setLook(p, 1, 1 - seg(t, land + 0.2, land + 0.5), 1);
     maskU.uFill.value[p.cell] = ease.inOutSine(seg(t, land + 0.06, land + 0.4));
@@ -573,19 +623,8 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     state.t += dt;
     const t = state.t;
 
-    blink.material.opacity = t < 0.95 ? seg(t, 0.55, 0.85) : 1 - seg(t, 1.05, 1.45);
-    blink.visible = blink.material.opacity > 0.001;
-    if (t < 0.95) {
-      setSpin(0);
-      story.cameoTo(at(0, -1.15, -0.95, -1.05, tmp), { turn: 0.55, k: 2.5 });
-    } else if (t < sch.turn[0]) {
-      setSpin(PI);
-      if (!state.flipped) {
-        state.flipped = true;
-        logo.root.visible = true;
-        story.cameoTo(at(PI, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - PI, snap: true });
-      }
-    } else {
+    if (t < sch.turn[0]) setSpin(PI);
+    else {
       const u = ease.inOutSine(seg(t, ...sch.turn));
       setSpin(u >= 1 ? 0 : PI + PI * u);
       if (!state.flewToPlug) story.cameoTo(at(spin, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - spin, hard: true });
@@ -610,19 +649,6 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       }
       dust.geometry.attributes.position.needsUpdate = true;
     }
-
-    years.forEach((y, k) => {
-      const t0 = sch.travel[y.first].launch;
-      const next = years[k + 1];
-      const t1 = next ? sch.travel[next.first].launch : sch.lastPass - 1.2;
-      const o = 0.5 * seg(t, t0 - 0.3, t0 + 0.5) * (1 - seg(t, t1 - 0.2, t1 + 0.4));
-      y.m.material.opacity = o;
-      y.m.visible = o > 0.002 && !!state.flipped;
-      if (y.m.visible) {
-        at(TRAVEL, 0, 0.85, -12, y.m.position);
-        y.m.rotation.set(0, PI, 0);
-      }
-    });
 
     if (state.flipped) placeLogo(t);
     for (const p of pieces) updatePiece(p, t);
@@ -649,17 +675,21 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
 
   function cleanup() {
     for (const p of pieces) {
-      group.remove(p.mesh);
+      group.remove(p.mesh, p.card);
       p.mesh.geometry.dispose();
       p.mat.dispose();
+      p.card.traverse((o) => o.geometry && o.geometry.dispose());
+      for (const mt of p.cardMats) {
+        if (mt.map && mt.map !== textures[p.k]) mt.map.dispose();
+        mt.dispose();
+      }
     }
     pieces = [];
-    for (const y of years) y.m.visible = false;
     dust.material.opacity = 0;
     group.visible = false;
-    blink.visible = false;
     restoreLogo();
-    if (state && state.started) setSpin(0);
+    if ((state && state.started) || pre) setSpin(0);
+    pre = false;
     logo.root.visible = true;
     logo.root.position.copy(LOGO_HOME);
     logo.root.scale.setScalar(1);
@@ -679,8 +709,30 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     },
     begin,
     update,
+    get spin() {
+      return spin;
+    },
+    seek(t) {
+      if (state && state.started) state.t = t;
+    },
+    get schedule() {
+      return sch;
+    },
+    preSpin(on) {
+      if (!enabled || on === pre) return;
+      pre = on;
+      if (state && state.started) return;
+      if (on) {
+        capture();
+        setSpin(PI);
+      } else setSpin(0);
+    },
     abort() {
       if (state) end();
+      else if (pre) {
+        setSpin(0);
+        pre = false;
+      }
     },
   };
 }

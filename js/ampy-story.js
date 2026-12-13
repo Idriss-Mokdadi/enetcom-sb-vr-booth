@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Mascot, Splat, loadMascotAssets } from './mascot.js';
-import { STORY, storyEdge, signPoint } from './variants.js';
+import { STORY, storyEdge, panelPoint } from './variants.js';
 import { ease, seg, lerp, damp, angleDelta, clamp } from './util.js';
 
 const V = THREE.Vector3;
@@ -19,8 +19,10 @@ const FLY = new V(0.38, 1.02, -1.9);
 const NEAR = new V(0, 0.95, -1.1);
 const PLUG = new V(0.85, 0.52, -3.0);
 const ENGINE_OUT = 15.0;
-const SIGN_ART_D = 4.0;
-const SIGN_D = 2.3;
+const PANEL_D = 2.9;
+const S_FAR = 0.26;
+const INSIDE = new V(-0.75, 1.1, -1.6);
+const INSIDE_SPUN = new V(0.75, 1.1, 1.6);
 const CABLE_FROM = [new V(1.1, 1.35, -4.15), new V(-1.1, 1.35, -4.15)];
 const F = STORY.F;
 
@@ -35,15 +37,13 @@ const CUES = [
   [12.3, null, 'Space! Look at our planet!'],
   [ENGINE_OUT, 'engineOut', ''],
   [ENGINE_OUT + 5.1, null, ''],
-  [F, 'paintHigh', null],
-  [F + 0.6, null, "A little paint for our sign..."],
-  [F + 4.6, 'surprised', 'A visitor?! Quick, act natural...'],
-  [F + 5.6, 'proud', null],
-  [F + 5.9, 'fly', null],
-  [F + 6.4, 'splash', 'WHOA!'],
-  [STORY.logoIn + 0.3, 'wipe', 'Oops! Let me clean that...'],
-  [STORY.wipe[1] - 0.3, 'hello', 'There, good as new!'],
-  [STORY.wipe[1] + 0.4, 'paint', 'Now the 3D logo... in SB colours!', null, ['think', 'Hmm... our logo has no colours yet.']],
+  [F - 1.8, 'paintHigh', null],
+  [F - 0.1, null, 'A little paint for our sign...'],
+  [STORY.sign[1] + 0.15, 'cheer', "ENET'COM! Our home!"],
+  [STORY.portal[0] - 0.3, 'point', 'Now follow me... inside!'],
+  [STORY.portal[1] - 0.3, 'fly', ''],
+  [STORY.logoIn + 0.35, 'hello', 'Welcome to our universe!'],
+  [STORY.paint[0] - 0.6, 'paint', 'Now the 3D logo... in SB colours!', null, ['think', 'Hmm... our logo has no colours yet.']],
   [STORY.plugAt, 'plug', "Let's power it up..."],
   [STORY.plugged + 2.2, null, "I'm fine... totally fine."],
   [57.5, 'cheer', "Let's explore what our branch has done!"],
@@ -59,104 +59,6 @@ function cutPlate(x, x0, y0, w, h, cut) {
   x.lineTo(x0 + cut, y0 + h);
   x.lineTo(x0, y0 + h - cut);
   x.closePath();
-}
-
-function makeSignArt() {
-  const W = 1024;
-  const H = 420;
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d');
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  const p0 = signPoint(0, SIGN_ART_D);
-  const p1 = signPoint(1, SIGN_ART_D);
-  const w = p0.distanceTo(p1) * 1.3;
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * H) / W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-  signPoint(0.5, SIGN_ART_D, mesh.position);
-  mesh.position.y += w * 0.06;
-  const dir = new V(0, 1.6, 0).sub(mesh.position).normalize();
-  mesh.quaternion.setFromUnitVectors(new V(0, 0, 1), dir);
-  mesh.renderOrder = 2;
-  mesh.visible = false;
-  const squares = [];
-  for (let i = 0; i < 13; i++) {
-    for (let r = 0; r < 4; r++) {
-      if ((i * 7 + r * 5) % 9 === 0 || (r === 3 && i > 7) || (r === 0 && i < 2)) continue;
-      const sz = 30 - i * 1.7 - r * 1.5;
-      squares.push({ x: 200 + i * 33 + r * 12, y: 228 - i * 11.5 - r * 30, s: sz });
-    }
-  }
-  function shape(fill, stroke, lw) {
-    x.save();
-    x.setTransform(1, 0, -0.24, 1, 60, 0);
-    x.font = '800 168px Montserrat, sans-serif';
-    const sc = 900 / x.measureText("ENET'COM").width;
-    x.restore();
-    x.save();
-    x.setTransform(sc, 0, -0.24 * sc, 1, 70, 0);
-    x.font = '800 168px Montserrat, sans-serif';
-    x.textBaseline = 'alphabetic';
-    x.lineJoin = 'round';
-    if (stroke) {
-      x.lineWidth = lw / sc;
-      x.strokeStyle = stroke;
-      x.strokeText("ENET'COM", 0, 380);
-    }
-    x.fillStyle = fill;
-    x.fillText("ENET'COM", 0, 380);
-    x.restore();
-    x.save();
-    x.beginPath();
-    x.moveTo(470, 78);
-    x.bezierCurveTo(700, 10, 1010, 40, 1000, 250);
-    x.quadraticCurveTo(995, 300, 965, 345);
-    x.quadraticCurveTo(990, 260, 960, 175);
-    x.bezierCurveTo(910, 70, 700, 50, 470, 78);
-    x.closePath();
-    if (stroke) {
-      x.lineWidth = lw;
-      x.strokeStyle = stroke;
-      x.stroke();
-    }
-    x.fillStyle = fill;
-    x.fill();
-    for (const q of squares) {
-      if (stroke) {
-        x.lineWidth = lw * 0.6;
-        x.strokeStyle = stroke;
-        x.strokeRect(q.x, q.y, q.s, q.s);
-      }
-      x.fillStyle = fill;
-      x.fillRect(q.x, q.y, q.s, q.s);
-    }
-    x.restore();
-  }
-  let drawn = -1;
-  function draw(p, done) {
-    const k = Math.round(p * 300) + (done ? 1000 : 0);
-    if (k === drawn) return;
-    drawn = k;
-    x.clearRect(0, 0, W, H);
-    x.save();
-    x.beginPath();
-    x.rect(0, 0, W * p, H);
-    x.clip();
-    if (done) {
-      x.shadowColor = 'rgba(255,110,10,0.95)';
-      x.shadowBlur = 34;
-    }
-    shape('#ffffff', '#0f2c52', 16);
-    x.restore();
-    if (p > 0 && p < 1) {
-      x.fillStyle = 'rgba(255,140,40,0.9)';
-      x.fillRect(W * p - 4, 20, 8, H - 40);
-    }
-    tex.needsUpdate = true;
-  }
-  return { mesh, draw, reset() { drawn = -1; draw(0, false); mesh.visible = false; } };
 }
 
 function makeRestartButton() {
@@ -206,8 +108,6 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
   const splat = new Splat();
   splat.driven = true;
   splat.attach(camera);
-  const sign = makeSignArt();
-  world.add(sign.mesh);
 
   const roam = { side: 0, from: new V(), to: new V(), t: 1, dur: 2.4, dir: 0, nextAt: 0, perfEnd: -1, flip: 0, s: SIDE_S };
   const st = { on: false, post: false, idx: 0, last: -1, turn: 0, turnT: 0, lean: 0, hideAt: -1, idleAt: -1, chatAt: 0, yaw: 0, hintAt: -1, xr: false };
@@ -237,13 +137,8 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     if (fn) fn(m);
   }
 
-  function signSpot(p, out) {
-    return signPoint(p, SIGN_D, out).add(tmp2.set(-0.03, -0.5, 0.12));
-  }
-
-  function wipeSpot(p, out) {
-    const [hx, hy] = splat.wipeAt(p);
-    return out.set(clamp((hx - 0.5) * 2.0, -0.85, 0.85), 1.6 + (0.5 - hy) * 1.7 - 0.42, -1.1);
+  function panelSpot(p, out) {
+    return panelPoint(clamp(p, 0, 1), 0.76, PANEL_D, out).add(tmp2.set(-0.02, -0.06, 0));
   }
 
   function place(t, out) {
@@ -259,31 +154,30 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       out.x = lerp(out.x, 0, ease.inOutSine(seg(t, ENGINE_OUT - 1.2, ENGINE_OUT)));
       return [S0, 0];
     }
-    if (t < F) {
+    if (t < F - 1.8) {
       out.set(0, 1.07, -2.2);
       return [S0, 0];
     }
-    if (t < F + 4.6) {
-      signSpot(seg(t, ...STORY.sign), out);
-      return [S_SIGN, PAINT_TURN];
+    if (t < STORY.sign[1] + 0.15) {
+      panelSpot(seg(t, ...STORY.sign), out);
+      return [S_FAR, PAINT_TURN];
     }
-    signSpot(1, signEnd).add(tmp2.set(0.42, -0.08, 0.1));
-    if (t < F + 5.9) {
-      signSpot(1, out).lerp(signEnd, ease.inOutCubic(seg(t, F + 4.45, F + 5.0)));
-      return [S_SIGN, 0];
+    panelSpot(1, signEnd).add(tmp2.set(0.22, 0.05, 0.3));
+    if (t < STORY.portal[1] - 0.3) {
+      const k = ease.inOutCubic(seg(t, STORY.sign[1] + 0.15, STORY.sign[1] + 0.8));
+      panelSpot(1, out).lerp(signEnd, k);
+      return [S_FAR, lerp(PAINT_TURN, 2 * PI, k)];
     }
     if (t < STORY.logoIn) {
-      const k = ease.inOutCubic(seg(t, F + 5.9, F + 6.6));
-      out.copy(signEnd).lerp(NEAR, k);
-      return [lerp(S_SIGN, S0, k), 0];
-    }
-    if (t < STORY.wipe[1] + 0.1) {
-      wipeSpot(seg(t, ...STORY.wipe), out);
-      return [S0, 0];
+      const k = ease.inCubic(seg(t, STORY.portal[1] - 0.3, STORY.portal[1] + 0.9));
+      out.copy(signEnd).lerp(panelPoint(0.5, 0.5, 14, tmp), k);
+      if (k >= 1) return [0.0001, st.photo ? 0.55 - PI : 0.55];
+      return [S_FAR * (1 - k * 0.85), PI];
     }
     if (t < STORY.paint[0]) {
-      wipeSpot(1, out).lerp(tmp.set(storyEdge(t) - 0.1, 1.3, -3.75), ease.inOutCubic(seg(t, STORY.wipe[1] + 0.1, STORY.paint[0])));
-      return [S0, t < STORY.wipe[1] + 0.4 ? 0 : PAINT_TURN];
+      out.copy(st.photo ? INSIDE_SPUN : INSIDE);
+      const s = S0 * ease.outBack(seg(t, STORY.logoIn + 0.1, STORY.logoIn + 0.55), 2);
+      return [Math.max(0.0001, s), st.photo ? 0.55 - PI : 0.55];
     }
     if (t < STORY.paint[1] + 0.05) {
       out.set(storyEdge(t) - 0.1, 1.3, -3.75);
@@ -311,7 +205,6 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     m.hurt = false;
     m.hush();
     stopSplat();
-    sign.reset();
     st.turn = st.turnT = 0;
     st.yaw = 0;
     roam.t = 1;
@@ -396,10 +289,7 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
     apply(t, on) {
       st.on = on;
       m.root.visible = on;
-      if (!on) {
-        sign.mesh.visible = false;
-        return;
-      }
+      if (!on) return;
       if (t < st.last - 1e-3) resetRun();
       const jump = t - st.last > 0.25;
       let lastMood = null;
@@ -413,20 +303,12 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       const [s, turn] = place(t, m.root.position);
       m.root.scale.setScalar(s);
       st.turnT = turn;
-      sign.mesh.visible = t >= STORY.sign[0] - 0.05 && t < STORY.logoIn;
-      if (sign.mesh.visible) sign.draw(seg(t, ...STORY.sign), t > STORY.sign[1]);
-      if (t >= STORY.splat && t < STORY.wipe[1]) {
-        if (splat.t < 0) splat.play();
-        splat.t = t - STORY.splat;
-        splat.wipe = seg(t, ...STORY.wipe);
-        splat.mesh.visible = true;
-      } else if (splat.t >= 0) stopSplat();
+      if (splat.t >= 0) stopSplat();
     },
     finish(stoppedAt) {
       const skipped = !st.on || stoppedAt < 57.5;
       st.post = true;
       stopSplat();
-      sign.mesh.visible = false;
       m.root.visible = true;
       show();
       m.hurt = st.on && stoppedAt >= ENGINE_OUT + 5.1;
