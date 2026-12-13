@@ -1422,72 +1422,93 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/technical",
      "file": "04.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": "ElectroSpark 2025"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "05.jpg",
      "w": 5712,
      "h": 4284,
      "event": "IEEE Gateway"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "05.jpg",
+     "file": "06.jpg",
      "w": 2048,
      "h": 1365,
      "event": "IES Day Celebration 2025 Research Paper"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "06.jpg",
+     "file": "07.jpg",
      "w": 2048,
      "h": 1536,
      "event": "IOT Bootcamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "07.jpg",
+     "file": "08.jpg",
      "w": 1919,
      "h": 1005,
      "event": "Keynote Session IES Day"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "08.jpg",
+     "file": "09.jpg",
+     "w": 1500,
+     "h": 1500,
+     "event": "PES Day 2025 Panel Discussion - Electric Vehicles and Charging"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "10.jpg",
      "w": 2048,
      "h": 1536,
      "event": "PES Day Celebration"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "09.jpg",
+     "file": "11.jpg",
      "w": 1500,
      "h": 1500,
      "event": "PES Day Everyday Innovation Webinar"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "10.jpg",
+     "file": "12.jpg",
      "w": 4032,
      "h": 3024,
      "event": "PowerWise AI"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "11.jpg",
+     "file": "13.jpg",
      "w": 704,
      "h": 704,
      "event": "Ramadan Session - Cybersecurity Trends in the Age of AI"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "12.jpg",
+     "file": "14.jpg",
      "w": 563,
      "h": 704,
      "event": "Ramadan Session - Exclusive Talk with PES Scholar Ryan Flaskamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "13.jpg",
+     "file": "15.jpg",
      "w": 2000,
      "h": 2000,
      "event": "Ramadan Session - ML for Stability in Industrial Power Networks"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "16.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "Smart Grid Summit 2025"
     }
    ]
   },
@@ -1546,49 +1567,49 @@ export const LIBRARY = {
      "file": "06.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "PES Day School Visit"
+     "event": "PES Day 2025 School Visit"
     },
     {
      "dir": "lib/iespes/stem",
      "file": "07.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+     "event": "PES Day School Visit"
     },
     {
      "dir": "lib/iespes/stem",
      "file": "08.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/iespes/stem",
+     "file": "09.jpg",
      "w": 4000,
      "h": 3000,
      "event": "school visit IES Day"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "09.jpg",
+     "file": "10.jpg",
      "w": 4032,
      "h": 3024,
      "event": "TechTrek"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "10.jpg",
+     "file": "11.jpg",
      "w": 2048,
      "h": 1536,
      "event": "AI For The Next Generation school visit"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "11.jpg",
+     "file": "12.jpg",
      "w": 4032,
      "h": 3024,
      "event": "Education Week School Visit"
-    },
-    {
-     "dir": "lib/iespes/stem",
-     "file": "12.jpg",
-     "w": 590,
-     "h": 443,
-     "event": "Hands-On Sensor Discovery school visit"
     }
    ]
   },
@@ -1814,39 +1835,6 @@ export const LIBRARY = {
      "w": 1917,
      "h": 1197,
      "event": "other Project images"
-    }
-   ]
-  },
-  {
-   "title": "2025 Activities",
-   "items": [
-    {
-     "dir": "lib/iespes/2025-activities",
-     "file": "01.jpg",
-     "w": 2048,
-     "h": 1365,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/2025-activities",
-     "file": "02.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/2025-activities",
-     "file": "03.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": ""
-    },
-    {
-     "dir": "lib/iespes/2025-activities",
-     "file": "04.jpg",
-     "w": 1500,
-     "h": 1500,
-     "event": ""
     }
    ]
   }

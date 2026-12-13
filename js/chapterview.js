@@ -14,8 +14,8 @@ const R = 3.3;
 const AV_R = 2.95;
 const CELL = 0.84;
 const LOCAL_EYE = new THREE.Vector3(0, 1.6, 0);
-const LAYOUTS = { 1: [40], 2: [-42, 42], 3: [-42, 42, 180], 4: [-45, 45, 135, -135], 5: [-40, 40, 110, -110, 180], 6: [-32, 32, 92, -92, 152, -152], 7: [-26, 26, 78, -78, 130, -130, 180] };
-const slotAngle = (n, i) => (LAYOUTS[Math.min(7, n)] || LAYOUTS[7])[i % Math.min(7, n)];
+const LAYOUTS = { 1: [40], 2: [-42, 42], 3: [-42, 42, 180], 4: [-45, 45, 135, -135], 5: [-40, 40, 110, -110, 180], 6: [-32, 32, 92, -92, 152, -152], 7: [-26, 26, 78, -78, 130, -130, 180], 8: [-22, 22, 67, -67, 112, -112, 157, -157] };
+const slotAngle = (n, i) => (LAYOUTS[Math.min(8, n)] || LAYOUTS[8])[i % Math.min(8, n)];
 
 const iconCache = {};
 function iconTexture(kind) {
@@ -129,7 +129,7 @@ export class ChapterView extends Gallery {
     this.style = 'cinema';
     const q = new URLSearchParams(location.search).get('awards');
     const saved = q || localStorage.getItem('awardStyle');
-    this.awardStyle = AWARD_STYLES.some((s) => s.id === saved) ? saved : 'wall';
+    this.awardStyle = AWARD_STYLES.some((s) => s.id === saved) ? saved : 'pedestals';
     this.awardsSet = null;
   }
 
@@ -151,11 +151,13 @@ export class ChapterView extends Gallery {
     this.setAwardStyle(AWARD_STYLES[(i + dir + AWARD_STYLES.length) % AWARD_STYLES.length].id);
   }
 
-  _buildAwards(ev, hex, texSet, delay) {
-    if (!ev.awards || !ev.awards.length || !texSet) return;
+  _buildAwards(ev, hex, texSet, delay, angle) {
     const aws = buildAwards(this.awardStyle, {
       awards: ev.awards,
       hex,
+      angle,
+      gap: this._gap,
+      radius: R,
       input: this.input,
       tex: (aw, i) => texSet.get(`assets/photos/${aw.dir}/md/${aw.file}`, 'award' + i),
       onSelect: (aw, g) => this._openAward(aw, g),
@@ -396,13 +398,15 @@ export class ChapterView extends Gallery {
     const shared = new Map();
     let total = 0;
 
-    this._gap = deg(cats.length >= 7 ? 48 : cats.length === 6 ? 56 : cats.length === 5 ? 70 : 84);
+    const hasAwards = !!(ev.awards && ev.awards.length && texSet);
+    const slots = cats.length + (hasAwards ? 1 : 0);
+    this._gap = deg(slots >= 8 ? 42 : slots === 7 ? 48 : slots === 6 ? 56 : slots === 5 ? 70 : 84);
     const clusters = cats.map((cat, ci) => {
       const photos = [];
       const per = grid ? 2 : Math.ceil(8 / Math.max(1, (cat.photos || []).length));
       if (cat.items) for (const it of cat.items) photos.push({ ph: it, id: it.dir, event: it.event });
       else for (const id of cat.photos) for (const ph of (PHOTOS[id] || []).slice(0, per)) photos.push({ ph, id });
-      return { cat, photos: photos.slice(0, grid ? 4 : 12), a: deg(slotAngle(cats.length, ci)) };
+      return { cat, photos: photos.slice(0, grid ? 4 : 12), a: deg(slotAngle(slots, ci)) };
     });
     total = clusters.reduce((n, c) => n + c.photos.length, 0);
 
@@ -491,7 +495,19 @@ export class ChapterView extends Gallery {
         this.input.add(photo, item.handler);
       });
     });
-    this._buildAwards(ev, hex, texSet, delay);
+    if (hasAwards) {
+      const aa = deg(slotAngle(slots, slots - 1));
+      const title = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 1.5 * (160 / 768)),
+        new THREE.MeshBasicMaterial({ map: titleTexture('Awards', hex), transparent: true, opacity: 0, depthWrite: false, toneMapped: false })
+      );
+      ringPos(aa, 1.55 + 1.2, R, title.position);
+      title.lookAt(eye);
+      this.group.add(title);
+      this.extras.push({ obj: title, mat: title.material, map: title.material.map });
+      this.tweens.to(0.6, (e) => (title.material.opacity = e), { delay: delay + 0.5 + cats.length * 0.12 });
+      this._buildAwards(ev, hex, texSet, delay, aa);
+    }
   }
 
   _dropExtras(animate) {
