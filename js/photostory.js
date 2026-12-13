@@ -362,17 +362,16 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     const cw = size.x / COLS;
     const ch = size.y / ROWS;
     const aspect = ch / cw;
-    const r = rng(77);
     const hEdge = [];
     const vEdge = [];
-    for (let y = 0; y <= ROWS; y++) hEdge.push(Array.from({ length: COLS }, () => (r() < 0.5 ? 1 : -1)));
-    for (let y = 0; y < ROWS; y++) vEdge.push(Array.from({ length: COLS + 1 }, () => (r() < 0.5 ? 1 : -1)));
+    for (let y = 0; y <= ROWS; y++) hEdge.push(Array.from({ length: COLS }, () => 0));
+    for (let y = 0; y < ROWS; y++) vEdge.push(Array.from({ length: COLS + 1 }, () => (y % 2 ? -1 : 1)));
 
     const count = Math.min(N, CELLS);
     const cells = [...Array(CELLS).keys()].sort((a, b) => coverage[b] - coverage[a]).slice(0, count);
     const order = [...cells].sort((a, b) => ((a * 7919) % 23) - ((b * 7919) % 23));
     const bbW = 1 + 2 * KNOB * aspect;
-    const bbH = aspect + 2 * KNOB;
+    const bbH = aspect;
     const out = [];
     for (let k = 0; k < count; k++) {
       const cell = order[k];
@@ -409,7 +408,7 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       group.add(mesh);
       const capMat = new THREE.MeshBasicMaterial({ map: captionTexture(it.title, it.year), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
       const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15 * (96 / 1024)), capMat);
-      cap.position.set(0, -aspect / 2 - KNOB - 0.06, THICK);
+      cap.position.set(0, -aspect / 2 - 0.08, THICK);
       cap.renderOrder = 2;
       mesh.add(cap);
       const pr = rng(900 + k * 13);
