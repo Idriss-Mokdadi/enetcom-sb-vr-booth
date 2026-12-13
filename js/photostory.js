@@ -90,7 +90,7 @@ const capVert = /* glsl */ `
 const capFrag = /* glsl */ `
   uniform sampler2D uPhoto, uLogo;
   uniform vec4 uBB, uCrop, uCell, uBox;
-  uniform float uSat, uOpacity, uDim, uBack, uTrim;
+  uniform float uSat, uOpacity, uDim, uBack;
   varying vec2 vXY;
   varying float vNz;
   varying vec3 vN;
@@ -102,28 +102,22 @@ const capFrag = /* glsl */ `
     vec2 uv = (lp - uBox.xy) / uBox.zw;
     vec4 L = texture2D(uLogo, clamp(uv, 0.0, 1.0));
     L *= step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-    float fw = max(fwidth(L.a), 0.002);
-    float inside = smoothstep(0.5 - fw, 0.5 + fw, L.a);
-    float cut = 1.0 - smoothstep(0.0, fw * 2.5, abs(L.a - 0.5));
     if (vNz > 0.5) {
       vec2 p = (vXY - uBB.xy) / uBB.zw;
       col = texture2D(uPhoto, uCrop.xy + p * uCrop.zw).rgb;
       float l = dot(col, vec3(0.299, 0.587, 0.114));
       col = mix(vec3(l) * vec3(0.93, 0.96, 1.0), col, uSat) * lit;
-      col = mix(col * 0.62, col, inside);
-      col = mix(col, vec3(1.0, 0.55, 0.15), cut * (1.0 - uTrim) * 0.9);
     } else if (vNz < -0.5) {
       vec3 logoCol = L.rgb / max(L.a, 0.001);
       #ifdef TONE_MAPPING
         logoCol = toneMapping(logoCol);
       #endif
       logoCol = mix(vec3(dot(logoCol, vec3(0.299, 0.587, 0.114)) * 0.5 + 0.03), logoCol, uBack);
-      col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, inside);
+      col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, L.a);
+      a *= mix(0.82, 1.0, L.a);
     } else {
       col = vec3(0.86, 0.83, 0.77) * lit;
     }
-    a *= mix(mix(0.55, 1.0, inside), inside, uTrim);
-    if (a < 0.02) discard;
     gl_FragColor = vec4(col * uDim, a);
     #include <colorspace_fragment>
   }
@@ -404,7 +398,6 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
           uOpacity: { value: 1 },
           uDim: { value: 1 },
           uBack: { value: 0 },
-          uTrim: { value: 0 },
         },
         vertexShader: capVert,
         fragmentShader: capFrag,
@@ -558,7 +551,6 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       m.scale.setScalar(p.flyS);
       const o = seg(26 - z, 0, 3.5);
       setLook(p, 1, o, 1);
-      p.mat.uniforms.uTrim.value = 0;
       p.capMat.opacity = o * (1 - seg(u, 0.93, 1));
       p.cap.visible = true;
       return;
@@ -577,13 +569,11 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       m.rotation.set(0, PI + PI * turnU, p.roll * (1 - turnU) + 0.025 * Math.sin(t * 1.1 + p.k));
       qT.copy(m.quaternion);
       m.quaternion.copy(p.q0).slerp(qT, ease.inOutSine(seg(fu, 0, 0.45)));
-      p.mat.uniforms.uTrim.value = ease.inOutSine(seg(fu, 0.15, 0.85));
       m.scale.setScalar(lerp(p.flyS, RING_SCALE, ease.inOutCubic(seg(fu, 0.05, 0.9))));
       setLook(p, 1 - ease.inOutSine(seg(fu, 0, 0.3)), 1, lerp(1, 0.88, fu));
       return;
     }
     if (!p.from) p.from = { pos: m.position.clone(), roll: m.rotation.z, s: m.scale.x };
-    p.mat.uniforms.uTrim.value = 1;
     const land = fl.at + fl.fly;
     const target = cellTarget(p, tmp2);
     const sCell = p.cw * logo.root.scale.x;
