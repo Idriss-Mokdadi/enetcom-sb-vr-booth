@@ -10,8 +10,7 @@ const CELLS = COLS * ROWS;
 const MAX_CELLS = 48;
 const KNOB = 0.24;
 const THICK = 0.035;
-const CARD_W = 1.45;
-const CARD_HMAX = 1.15;
+const CARD_W = 1.35;
 const KN = [[0, 26, -90], [0.32, 6, -12], [0.8, 2.6, -6], [1, 0, -22]];
 const RING_SCALE = 0.4;
 const RING_R = 1.6;
@@ -91,7 +90,7 @@ const capVert = /* glsl */ `
 const capFrag = /* glsl */ `
   uniform sampler2D uPhoto, uLogo;
   uniform vec4 uBB, uCrop, uCell, uBox;
-  uniform float uSat, uOpacity, uDim, uBack;
+  uniform float uSat, uOpacity, uDim, uBack, uTrim;
   varying vec2 vXY;
   varying float vNz;
   varying vec3 vN;
@@ -99,26 +98,32 @@ const capFrag = /* glsl */ `
     vec3 col;
     float a = uOpacity;
     float lit = 0.8 + 0.2 * max(dot(normalize(vN), normalize(vec3(0.25, 0.55, 0.8))), 0.0);
+    vec2 lp = vec2(uCell.x - vXY.x * uCell.z, uCell.y + vXY.y * uCell.z);
+    vec2 uv = (lp - uBox.xy) / uBox.zw;
+    vec4 L = texture2D(uLogo, clamp(uv, 0.0, 1.0));
+    L *= step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+    float fw = max(fwidth(L.a), 0.002);
+    float inside = smoothstep(0.5 - fw, 0.5 + fw, L.a);
+    float cut = 1.0 - smoothstep(0.0, fw * 2.5, abs(L.a - 0.5));
     if (vNz > 0.5) {
       vec2 p = (vXY - uBB.xy) / uBB.zw;
       col = texture2D(uPhoto, uCrop.xy + p * uCrop.zw).rgb;
       float l = dot(col, vec3(0.299, 0.587, 0.114));
       col = mix(vec3(l) * vec3(0.93, 0.96, 1.0), col, uSat) * lit;
+      col = mix(col * 0.62, col, inside);
+      col = mix(col, vec3(1.0, 0.55, 0.15), cut * (1.0 - uTrim) * 0.9);
     } else if (vNz < -0.5) {
-      vec2 lp = vec2(uCell.x - vXY.x * uCell.z, uCell.y + vXY.y * uCell.z);
-      vec2 uv = (lp - uBox.xy) / uBox.zw;
-      vec4 L = texture2D(uLogo, clamp(uv, 0.0, 1.0));
-      L *= step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
       vec3 logoCol = L.rgb / max(L.a, 0.001);
       #ifdef TONE_MAPPING
         logoCol = toneMapping(logoCol);
       #endif
       logoCol = mix(vec3(dot(logoCol, vec3(0.299, 0.587, 0.114)) * 0.5 + 0.03), logoCol, uBack);
-      col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, L.a);
-      a *= mix(0.82, 1.0, L.a);
+      col = mix(vec3(0.028, 0.06, 0.12) * lit, logoCol, inside);
     } else {
       col = vec3(0.86, 0.83, 0.77) * lit;
     }
+    a *= mix(mix(0.55, 1.0, inside), inside, uTrim);
+    if (a < 0.02) discard;
     gl_FragColor = vec4(col * uDim, a);
     #include <colorspace_fragment>
   }
@@ -151,11 +156,13 @@ function captionTexture(title, year) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = '700 54px Montserrat';
-    g.fillStyle = '#0d2a55';
+    g.shadowColor = 'rgba(0,0,0,0.85)';
+    g.shadowBlur = 10;
+    g.fillStyle = '#f4f7fb';
     g.fillText(title, w / 2 - 70, h / 2 + 3);
     const tw = g.measureText(title).width;
     g.font = '600 46px Montserrat';
-    g.fillStyle = '#e8650f';
+    g.fillStyle = '#ff8a3a';
     g.fillText(String(year), w / 2 + tw / 2 - 10 + 40, h / 2 + 3);
   });
 }
@@ -397,41 +404,26 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
           uOpacity: { value: 1 },
           uDim: { value: 1 },
           uBack: { value: 0 },
+          uTrim: { value: 0 },
         },
         vertexShader: capVert,
         fragmentShader: capFrag,
         transparent: true,
+        side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.visible = false;
       group.add(mesh);
-      let cwid = CARD_W;
-      let chei = CARD_W / ia;
-      if (chei > CARD_HMAX) {
-        chei = CARD_HMAX;
-        cwid = chei * ia;
-      }
-      const card = new THREE.Group();
-      const cardMats = [
-        new THREE.MeshBasicMaterial({ color: 0xf3f0e9, transparent: true, toneMapped: false }),
-        new THREE.MeshBasicMaterial({ map: textures[k], transparent: true, toneMapped: false }),
-        new THREE.MeshBasicMaterial({ map: captionTexture(it.title, it.year), transparent: true, depthWrite: false, toneMapped: false }),
-      ];
-      const frame = new THREE.Mesh(new THREE.PlaneGeometry(cwid + 0.07, chei + 0.24), cardMats[0]);
-      frame.position.set(0, -0.085, -0.004);
-      const pic = new THREE.Mesh(new THREE.PlaneGeometry(cwid, chei), cardMats[1]);
-      const cap = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(cwid, 1.3), Math.min(cwid, 1.3) * (96 / 1024)), cardMats[2]);
-      cap.position.set(0, -chei / 2 - 0.1, 0.002);
-      pic.renderOrder = 1;
+      const capMat = new THREE.MeshBasicMaterial({ map: captionTexture(it.title, it.year), transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+      const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15 * (96 / 1024)), capMat);
+      cap.position.set(0, -aspect / 2 - KNOB - 0.06, THICK);
       cap.renderOrder = 2;
-      card.add(frame, pic, cap);
-      card.visible = false;
-      group.add(card);
+      mesh.add(cap);
       const pr = rng(900 + k * 13);
       const side = k % 2 === 0 ? -1 : 1;
       out.push({
-        k, cell, mesh, mat, cx, cy, cw, side, card, cardMats,
-        flyS: CARD_W / bbW,
+        k, cell, mesh, mat, cx, cy, cw, side, cap, capMat,
+        flyS: CARD_W,
         nearX: side * lerp(0.95, 1.1, pr()),
         passX: side * lerp(1.25, 1.4, pr()),
         passY: lerp(-0.12, 0.18, pr()),
@@ -490,7 +482,7 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     group.visible = true;
     state.started = true;
     state.flipped = true;
-    story.cameoTo(at(PI, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - PI, k: 2.2 });
+    story.cameoTo(at(PI, 0, 0.5, -2.2, tmp), { turn: -PI, scale: 0.3, k: 1.6 });
   }
 
   function say(key, t0, mood, line) {
@@ -543,35 +535,36 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
   const P1 = new V();
   const P2 = new V();
   const ring = new V();
+  const qT = new THREE.Quaternion();
 
   function updatePiece(p, t) {
     const tr = sch.travel[p.k];
     const fl = sch.fills[p.k];
     const m = p.mesh;
-    const c = p.card;
     if (t < tr.launch || !state.flipped) {
-      m.visible = false;
-      c.visible = false;
-      return;
-    }
-    const tPass = tr.launch + tr.dur;
-    if (t < tPass + 0.4) {
-      const u = (t - tr.launch) / tr.dur;
-      const z = u <= 1 ? travelZ(u) : -(t - tPass) * 3.2;
-      const a = ease.inOutSine(seg(26 - z, 0, 20));
-      const x = lerp(p.startX, p.nearX, a) + (p.passX - p.nearX) * ease.inOutSine(seg(6 - z, 0, 6));
-      at(TRAVEL, x, lerp(p.startY, p.passY, a), -z, c.position);
-      c.visible = true;
-      c.lookAt(eyeW);
-      c.rotateZ(p.roll + 0.02 * Math.sin(t * 0.7 + p.k));
-      const o = seg(26 - z, 0, 3.5) * (1 - seg(t, tPass, tPass + 0.4));
-      for (const mt of p.cardMats) mt.opacity = o;
-    } else c.visible = false;
-    if (t < tPass) {
       m.visible = false;
       return;
     }
     m.visible = true;
+    const tPass = tr.launch + tr.dur;
+    if (t < tPass) {
+      const u = (t - tr.launch) / tr.dur;
+      const z = travelZ(u);
+      const a = ease.inOutSine(seg(26 - z, 0, 20));
+      const x = lerp(p.startX, p.nearX, a) + (p.passX - p.nearX) * ease.inOutSine(seg(6 - z, 0, 6));
+      at(TRAVEL, x, lerp(p.startY, p.passY, a), -z, m.position);
+      m.lookAt(eyeW);
+      m.rotateZ(p.roll + 0.02 * Math.sin(t * 0.7 + p.k));
+      m.scale.setScalar(p.flyS);
+      const o = seg(26 - z, 0, 3.5);
+      setLook(p, 1, o, 1);
+      p.mat.uniforms.uTrim.value = 0;
+      p.capMat.opacity = o * (1 - seg(u, 0.93, 1));
+      p.cap.visible = true;
+      return;
+    }
+    p.cap.visible = false;
+    if (!p.q0) p.q0 = m.quaternion.clone();
     ringSlot(p, t, ring);
     if (t < fl.at) {
       const fu = seg(t, tPass, tPass + 2.1);
@@ -582,11 +575,15 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
       bezier(P0, P1, P2, ring, e, m.position);
       const turnU = ease.inOutSine(seg(fu, 0.1, 0.85));
       m.rotation.set(0, PI + PI * turnU, p.roll * (1 - turnU) + 0.025 * Math.sin(t * 1.1 + p.k));
+      qT.copy(m.quaternion);
+      m.quaternion.copy(p.q0).slerp(qT, ease.inOutSine(seg(fu, 0, 0.45)));
+      p.mat.uniforms.uTrim.value = ease.inOutSine(seg(fu, 0.15, 0.85));
       m.scale.setScalar(lerp(p.flyS, RING_SCALE, ease.inOutCubic(seg(fu, 0.05, 0.9))));
-      setLook(p, 1 - ease.inOutSine(seg(fu, 0, 0.3)), seg(t, tPass, tPass + 0.4), lerp(1, 0.88, fu));
+      setLook(p, 1 - ease.inOutSine(seg(fu, 0, 0.3)), 1, lerp(1, 0.88, fu));
       return;
     }
     if (!p.from) p.from = { pos: m.position.clone(), roll: m.rotation.z, s: m.scale.x };
+    p.mat.uniforms.uTrim.value = 1;
     const land = fl.at + fl.fly;
     const target = cellTarget(p, tmp2);
     const sCell = p.cw * logo.root.scale.x;
@@ -627,10 +624,14 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
     else {
       const u = ease.inOutSine(seg(t, ...sch.turn));
       setSpin(u >= 1 ? 0 : PI + PI * u);
-      if (!state.flewToPlug) story.cameoTo(at(spin, -1.3, -0.95, -1.1, tmp), { turn: 0.55 - spin, hard: true });
+      if (u < 1) story.cameoTo(at(spin, 0, 0.5, -2.2, tmp), { turn: -spin, scale: 0.3, hard: true });
+      else if (!state.side && !state.flewToPlug) {
+        state.side = true;
+        story.cameoTo(at(0, -1.3, -0.95, -1.1, tmp), { turn: 0.55, k: 2 });
+      }
     }
 
-    say('a', 0.1, 'surprised', 'Wait... something is coming!');
+    say('a', 1.0, 'surprised', 'Look up ahead... here come our memories!');
     say('b', 6.5, 'laugh', "It's us! Our crowds!");
     say('c', sch.lastPass - 2.5, 'cheer', 'Thirteen years of us!');
     say('d', sch.turn[0] + 0.5, 'point', "Look... they're all gathering!");
@@ -675,14 +676,12 @@ export function createPhotoStory({ world, camera, logo, story, renderer, scene }
 
   function cleanup() {
     for (const p of pieces) {
-      group.remove(p.mesh, p.card);
+      group.remove(p.mesh);
       p.mesh.geometry.dispose();
       p.mat.dispose();
-      p.card.traverse((o) => o.geometry && o.geometry.dispose());
-      for (const mt of p.cardMats) {
-        if (mt.map && mt.map !== textures[p.k]) mt.map.dispose();
-        mt.dispose();
-      }
+      p.cap.geometry.dispose();
+      p.capMat.map.dispose();
+      p.capMat.dispose();
     }
     pieces = [];
     dust.material.opacity = 0;

@@ -43,7 +43,8 @@ const CUES = [
   [STORY.portal[0] - 0.3, 'point', 'Now follow me... inside!'],
   [STORY.portal[1] - 0.3, 'fly', ''],
   [STORY.logoIn + 0.35, 'hello', 'Welcome to our universe!'],
-  [STORY.paint[0] - 0.6, 'paint', 'Now the 3D logo... in SB colours!', null, ['think', 'Hmm... our logo has no colours yet.']],
+  [STORY.paint[0] - 1.6, null, null, null, ['proud', 'This is where our story lives...']],
+  [STORY.paint[0] - 0.6, 'paint', 'Now the 3D logo... in SB colours!'],
   [STORY.plugAt, 'plug', "Let's power it up..."],
   [STORY.plugged + 2.2, null, "I'm fine... totally fine."],
   [57.5, 'cheer', "Let's explore what our branch has done!"],
@@ -126,7 +127,10 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
 
   function run(c) {
     let [t, mood, line, fn, alt] = c;
-    if (alt && st.photo) [mood, line] = alt;
+    if (alt) {
+      if (!st.photo) return;
+      [mood, line] = alt;
+    } else if (st.photo && t >= STORY.paint[0] - 0.7 && t < STORY.paint[0]) return;
     m.hurt = t >= F;
     if (mood) {
       show();
@@ -174,7 +178,7 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       if (k >= 1) return [0.0001, st.photo ? 0.55 - PI : 0.55];
       return [S_FAR * (1 - k * 0.85), PI];
     }
-    if (t < STORY.paint[0]) {
+    if (t < STORY.paint[0] || (st.photo && t < STORY.paint[1] + 0.05)) {
       out.copy(st.photo ? INSIDE_SPUN : INSIDE);
       const s = S0 * ease.outBack(seg(t, STORY.logoIn + 0.1, STORY.logoIn + 0.55), 2);
       return [Math.max(0.0001, s), st.photo ? 0.55 - PI : 0.55];

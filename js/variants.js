@@ -686,9 +686,12 @@ function resetPano(P) {
 function syncPano(P, t, L) {
   const v = P.video;
   if (t < L) {
-    if (v.readyState >= 2 && Math.abs(v.currentTime - t) > 0.35) v.currentTime = t;
+    const drift = t - v.currentTime;
+    if (v.readyState >= 2 && (Math.abs(drift) > 1.2 || (v.paused && Math.abs(drift) > 0.1))) v.currentTime = t;
+    else v.playbackRate = clamp(1 + drift * 0.8, 0.75, 1.5);
     if (v.paused) v.play().catch(() => {});
   } else {
+    v.playbackRate = 1;
     if (!v.paused) v.pause();
     if (v.readyState >= 2 && v.duration && v.currentTime < v.duration - 0.08) v.currentTime = v.duration - 0.04;
   }
@@ -1368,8 +1371,8 @@ export const VARIANTS = [
       const en = seg(t, ...STORY.enter);
       u.uZoom.value = 1 + (STORY.zoomMax - 1) * ease.inCubic(en);
       u.uStreak.value = ease.inCubic(en) * (1 - seg(t, STORY.logoIn, STORY.logoIn + 0.6));
-      if (t >= STORY.sign[0] - 1) {
-        if (!u.uArt.value) {
+      if (!u.uArt.value) {
+        {
           const c = document.createElement('canvas');
           c.width = 512;
           c.height = 1000;
@@ -1378,6 +1381,8 @@ export const VARIANTS = [
           u.uArt.value.colorSpace = THREE.SRGBColorSpace;
           u.uArt.value.anisotropy = 8;
         }
+      }
+      if (t >= STORY.sign[0] - 1) {
         u.uArtOn.value = seg(t, STORY.F - 0.3, STORY.F + 0.15);
         u.uArtP.value = lerp(-0.06, 1.04, seg(t, ...STORY.sign));
         u.uArtDone.value = seg(t, STORY.sign[1], STORY.sign[1] + 0.5);
