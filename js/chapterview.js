@@ -7,6 +7,7 @@ import { ease } from './util.js';
 import { theme } from './themes.js';
 import { Gallery } from './gallery.js';
 import { CAT_STYLES, STYLE_GAP, buildCategoryDisplay } from './catstyles.js';
+import { AWARD_STYLES, buildAwards } from './awards.js';
 
 const deg = THREE.MathUtils.degToRad;
 const R = 3.3;
@@ -126,6 +127,56 @@ export class ChapterView extends Gallery {
     this.viewer = null;
     this.texSets = [];
     this.style = 'cinema';
+    const q = new URLSearchParams(location.search).get('awards');
+    const saved = q || localStorage.getItem('awardStyle');
+    this.awardStyle = AWARD_STYLES.some((s) => s.id === saved) ? saved : 'wall';
+    this.awardsSet = null;
+  }
+
+  setAwardStyle(id) {
+    if (!AWARD_STYLES.some((s) => s.id === id)) return;
+    this.awardStyle = id;
+    localStorage.setItem('awardStyle', id);
+    if (this.onAwardStyle) this.onAwardStyle(id);
+    if (this.currentId && this.lastEv) {
+      const ev = this.lastEv;
+      const from = this.lastFrom.clone();
+      this.clearImmediate();
+      this.open(ev, from);
+    }
+  }
+
+  cycleAwardStyle(dir = 1) {
+    const i = AWARD_STYLES.findIndex((s) => s.id === this.awardStyle);
+    this.setAwardStyle(AWARD_STYLES[(i + dir + AWARD_STYLES.length) % AWARD_STYLES.length].id);
+  }
+
+  _buildAwards(ev, hex, texSet, delay) {
+    if (!ev.awards || !ev.awards.length || !texSet) return;
+    const aws = buildAwards(this.awardStyle, {
+      awards: ev.awards,
+      hex,
+      input: this.input,
+      tex: (aw, i) => texSet.get(`assets/photos/${aw.dir}/md/${aw.file}`, 'award' + i),
+      onSelect: (aw, g) => this._openAward(aw, g),
+    });
+    this.group.add(aws.root);
+    this.awardsSet = aws;
+    this.tweens.to(0.01, () => {}, { delay: delay + 1.6, done: () => !aws.dead && aws.enable() });
+  }
+
+  _openAward(aw, g) {
+    const p = this.group.worldToLocal(g.getWorldPosition(new THREE.Vector3()));
+    const d = {
+      award: true,
+      ctx: { photos: [{ aspect: aw.w / aw.h, lg: `assets/photos/${aw.dir}/lg/${aw.file}` }] },
+      current: () => 0,
+      root: { position: p.sub(new THREE.Vector3(0, 1.55, 0)) },
+      paused: false,
+    };
+    if (this.viewer && this.viewer.d.award && this.viewer.d.src === aw) return this.closeViewer();
+    d.src = aw;
+    this.openViewer(d);
   }
 
   setStyle(id) {
@@ -440,11 +491,25 @@ export class ChapterView extends Gallery {
         this.input.add(photo, item.handler);
       });
     });
-
+    this._buildAwards(ev, hex, texSet, delay);
   }
 
   _dropExtras(animate) {
     this.closeViewer(true);
+    if (this.awardsSet) {
+      const aws = this.awardsSet;
+      this.awardsSet = null;
+      aws.dead = true;
+      const end = () => {
+        this.group.remove(aws.root);
+        aws.dispose();
+      };
+      if (animate) {
+        const s0 = aws.root.scale.x;
+        aws.update = () => {};
+        this.tweens.to(0.4, (e) => aws.root.scale.setScalar(Math.max(0.0001, s0 * (1 - e))), { ease: ease.inCubic, done: end });
+      } else end();
+    }
     const displays = this.displays;
     this.displays = [];
     const sets = this.texSets;
@@ -514,6 +579,8 @@ export class ChapterView extends Gallery {
     super.update(dt);
     this.time += dt;
     for (const av of this.avatars) av.update(this.time, LOCAL_EYE);
+    if (this.awardsSet) this.awardsSet.update(dt, this.time);
+    if (this.viewer && this.viewer.d.award) this.viewer.close.update(dt);
     for (const d of this.displays) {
       if (d.dead) continue;
       d.update(dt, this.time, d.paused);

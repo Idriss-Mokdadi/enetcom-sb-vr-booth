@@ -1408,90 +1408,83 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/technical",
      "file": "02.jpg",
-     "w": 2048,
-     "h": 2048,
-     "event": "awards and achievements"
-    },
-    {
-     "dir": "lib/iespes/technical",
-     "file": "03.jpg",
      "w": 4000,
      "h": 3000,
      "event": "Celebration Day IES Day"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "04.jpg",
+     "file": "03.jpg",
      "w": 2048,
      "h": 1536,
      "event": "Data Science Bootcamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "05.jpg",
+     "file": "04.jpg",
      "w": 5712,
      "h": 4284,
      "event": "IEEE Gateway"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "06.jpg",
+     "file": "05.jpg",
      "w": 2048,
      "h": 1365,
      "event": "IES Day Celebration 2025 Research Paper"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "07.jpg",
+     "file": "06.jpg",
      "w": 2048,
      "h": 1536,
      "event": "IOT Bootcamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "08.jpg",
+     "file": "07.jpg",
      "w": 1919,
      "h": 1005,
      "event": "Keynote Session IES Day"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "09.jpg",
+     "file": "08.jpg",
      "w": 2048,
      "h": 1536,
      "event": "PES Day Celebration"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "10.jpg",
+     "file": "09.jpg",
      "w": 1500,
      "h": 1500,
      "event": "PES Day Everyday Innovation Webinar"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "11.jpg",
+     "file": "10.jpg",
      "w": 4032,
      "h": 3024,
      "event": "PowerWise AI"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "12.jpg",
+     "file": "11.jpg",
      "w": 704,
      "h": 704,
      "event": "Ramadan Session - Cybersecurity Trends in the Age of AI"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "13.jpg",
+     "file": "12.jpg",
      "w": 563,
      "h": 704,
      "event": "Ramadan Session - Exclusive Talk with PES Scholar Ryan Flaskamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "14.jpg",
+     "file": "13.jpg",
      "w": 2000,
      "h": 2000,
      "event": "Ramadan Session - ML for Stability in Industrial Power Networks"
@@ -2333,4 +2326,43 @@ export const LIBRARY = {
    ]
   }
  ]
+};
+export const AWARDS = {
+ "sb": [],
+ "cass": [],
+ "cs": [],
+ "embs": [],
+ "ias": [],
+ "iespes": [
+  {
+   "dir": "lib/iespes/awards",
+   "file": "01.jpg",
+   "w": 2000,
+   "h": 2000,
+   "title": "Best IES Day 2025 Video Contest"
+  },
+  {
+   "dir": "lib/iespes/awards",
+   "file": "02.jpg",
+   "w": 2000,
+   "h": 2000,
+   "title": "IEEE PES High Performing Student Branch Chapter 2025"
+  },
+  {
+   "dir": "lib/iespes/awards",
+   "file": "03.jpg",
+   "w": 2048,
+   "h": 2048,
+   "title": "IES Hubs and Nodes Local Winners"
+  },
+  {
+   "dir": "lib/iespes/awards",
+   "file": "04.jpg",
+   "w": 2048,
+   "h": 1365,
+   "title": "PESTGM 7.0 Best Media Event Award"
+  }
+ ],
+ "ras": [],
+ "wie": []
 };
