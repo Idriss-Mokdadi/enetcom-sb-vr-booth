@@ -43,7 +43,7 @@ const CUES = [
   [F + 6.4, 'splash', 'WHOA!'],
   [STORY.logoIn + 0.3, 'wipe', 'Oops! Let me clean that...'],
   [STORY.wipe[1] - 0.3, 'hello', 'There, good as new!'],
-  [STORY.wipe[1] + 0.4, 'paint', 'Now the 3D logo... in SB colours!'],
+  [STORY.wipe[1] + 0.4, 'paint', 'Now the 3D logo... in SB colours!', null, ['think', 'Hmm... our logo has no colours yet.']],
   [STORY.plugAt, 'plug', "Let's power it up..."],
   [STORY.plugged + 2.2, null, "I'm fine... totally fine."],
   [57.5, 'cheer', "Let's explore what our branch has done!"],
@@ -225,7 +225,8 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
   }
 
   function run(c) {
-    const [t, mood, line, fn] = c;
+    let [t, mood, line, fn, alt] = c;
+    if (alt && st.photo) [mood, line] = alt;
     m.hurt = t >= F;
     if (mood) {
       show();
@@ -455,6 +456,23 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       roam.dur = 1.6;
       roam.quiet = true;
     },
+    setPhoto(on) {
+      st.photo = on;
+    },
+    cameo(on) {
+      st.cameo = on ? { to: m.root.position.clone(), s: m.root.scale.x, turn: st.turnT, k: 3 } : null;
+    },
+    cameoTo(pos, { turn = 0, scale = S0, k = 3 } = {}) {
+      if (!st.cameo) return;
+      st.cameo.to.copy(pos);
+      Object.assign(st.cameo, { turn, s: scale, k });
+    },
+    say(mood, line) {
+      show();
+      if (mood) m.setMood(mood);
+      if (line === '') m.hush();
+      else if (line) m.say(line);
+    },
     event(ev) {
       if (!st.post) return;
       st.chatAt = m.time + 30;
@@ -481,8 +499,14 @@ export async function createAmpyStory({ scene, world, camera, input, onRestart }
       camera.getWorldPosition(tmp);
       m.root.getWorldPosition(tmp2);
       m.bubble.width = clamp(tmp.distanceTo(tmp2) * 0.5, 0.5, 1.5);
+      if (st.cameo) {
+        const c = st.cameo;
+        m.root.position.lerp(c.to, 1 - Math.exp(-c.k * dt));
+        m.root.scale.setScalar(damp(m.root.scale.x, c.s, 3, dt));
+        st.turnT = c.turn;
+        st.lean = damp(st.lean, clamp((c.to.x - m.root.position.x) * -0.4, -0.3, 0.3), 4, dt);
+      }
       m.update(dt, camera);
-      if (o.hidden) m.bubble.mesh.visible = false;
       splat.update(dt);
       if (st.post) {
         roamUpdate(dt, o);
