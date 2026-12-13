@@ -367,6 +367,46 @@ function keepGateInView() {
   if (far || gateTo.normalize().dot(gateDir) < 0.6) placeGate();
 }
 
+let restartLogo = null;
+function buildRestartLogo() {
+  const g = new THREE.Group();
+  g.position.set(0, 3.55, -1.75);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.3, 64), new THREE.MeshBasicMaterial({ color: 0x0b2142, transparent: true, opacity: 0.82, depthWrite: false, toneMapped: false }));
+  const base = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.31, 96), new THREE.MeshBasicMaterial({ color: 0x6f8fb3, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.296, 0.322, 96), progressRingMaterial(0xff7a1a));
+  const mark = new THREE.Mesh(gateLogo.geometry, gateLogo.material);
+  mark.scale.setScalar(1.15);
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.7, 0.7 * (90 / 1024)),
+    new THREE.MeshBasicMaterial({
+      map: canvasTexture(1024, 90, (c, w, h) => {
+        c.font = '700 40px Montserrat';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = 'rgba(255,170,100,0.95)';
+        c.fillText('LOOK HERE TO RESTART', w / 2, h / 2);
+      }),
+      transparent: true, depthWrite: false, toneMapped: false,
+    })
+  );
+  label.position.y = -0.4;
+  base.position.z = ring.position.z = 0.001;
+  mark.position.z = 0.002;
+  const hit = new THREE.Mesh(new THREE.CircleGeometry(0.33, 48), new THREE.MeshBasicMaterial({ visible: false }));
+  g.add(disc, base, ring, mark, label, hit);
+  g.lookAt(new THREE.Vector3(0, 1.6, 0));
+  g.visible = false;
+  world.add(g);
+  input.add(hit, {
+    dwell: 2.4,
+    onProgress: (p) => (ring.material.uniforms.uProgress.value = p),
+    onSelect: () => {
+      if (!introPlaying) restart();
+    },
+  });
+  restartLogo = { g, mark, hit };
+}
+
 function finishIntro() {
   const stoppedAt = introT;
   introT = T.end;
@@ -469,6 +509,7 @@ async function boot() {
 
   tlLogos = Object.fromEntries(EVENTS.map((ev, i) => [ev.id, logoList[i]]));
   buildTimeline();
+  buildRestartLogo();
 
   extras = await createVariantExtras(logo);
   extras.dive = await createDive(makeEarth);
@@ -560,6 +601,7 @@ renderer.setAnimationLoop(() => {
   }
   const xr = renderer.xr.isPresenting;
 
+  if (restartLogo) restartLogo.g.visible = !introPlaying;
   if (introPlaying) {
     if (waiting) {
       if (xr) keepGateInView();
@@ -571,6 +613,7 @@ renderer.setAnimationLoop(() => {
       else applyIntro(introT);
     }
   } else {
+    if (restartLogo) restartLogo.mark.geometry = gateLogo.geometry;
     logo.root.position.y = EMBLEM_POS.y + Math.sin(time * 0.7) * 0.018;
     const since = time - introEndTime;
     logo.spin.rotation.y = Math.sin(since * 0.55) * 0.26 * Math.min(1, since / 2);
