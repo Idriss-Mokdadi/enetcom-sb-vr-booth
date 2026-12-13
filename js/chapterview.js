@@ -13,8 +13,8 @@ const R = 3.3;
 const AV_R = 2.95;
 const CELL = 0.84;
 const LOCAL_EYE = new THREE.Vector3(0, 1.6, 0);
-const LAYOUTS = { 1: [40], 2: [-42, 42], 3: [-42, 42, 180], 4: [-45, 45, 135, -135], 5: [-40, 40, 110, -110, 180], 6: [-32, 32, 92, -92, 152, -152] };
-const slotAngle = (n, i) => (LAYOUTS[Math.min(6, n)] || LAYOUTS[6])[i % Math.min(6, n)];
+const LAYOUTS = { 1: [40], 2: [-42, 42], 3: [-42, 42, 180], 4: [-45, 45, 135, -135], 5: [-40, 40, 110, -110, 180], 6: [-32, 32, 92, -92, 152, -152], 7: [-26, 26, 78, -78, 130, -130, 180] };
+const slotAngle = (n, i) => (LAYOUTS[Math.min(7, n)] || LAYOUTS[7])[i % Math.min(7, n)];
 
 const iconCache = {};
 function iconTexture(kind) {
@@ -345,7 +345,7 @@ export class ChapterView extends Gallery {
     const shared = new Map();
     let total = 0;
 
-    this._gap = deg(cats.length >= 6 ? 56 : cats.length === 5 ? 70 : 84);
+    this._gap = deg(cats.length >= 7 ? 48 : cats.length === 6 ? 56 : cats.length === 5 ? 70 : 84);
     const clusters = cats.map((cat, ci) => {
       const photos = [];
       const per = grid ? 2 : Math.ceil(8 / Math.max(1, (cat.photos || []).length));

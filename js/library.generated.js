@@ -544,86 +544,187 @@ export const LIBRARY = {
     {
      "dir": "lib/cs/technical",
      "file": "01.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": "AI Bootcamp"
+    },
+    {
+     "dir": "lib/cs/technical",
+     "file": "02.jpg",
      "w": 6000,
      "h": 4000,
      "event": "AI Bootcamp Cmpetition"
     },
     {
      "dir": "lib/cs/technical",
-     "file": "02.jpg",
+     "file": "03.jpg",
      "w": 4000,
      "h": 3000,
      "event": "Bit2Bit Competition"
     },
     {
      "dir": "lib/cs/technical",
-     "file": "03.jpg",
+     "file": "04.jpg",
      "w": 4928,
      "h": 3264,
      "event": "CS SYP HIZE"
     },
     {
      "dir": "lib/cs/technical",
-     "file": "04.jpg",
+     "file": "05.jpg",
      "w": 1920,
      "h": 1080,
      "event": "First AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
-     "file": "05.jpg",
-     "w": 4884,
-     "h": 3256,
-     "event": "IEEEXtreme 20.0"
-    },
-    {
-     "dir": "lib/cs/technical",
      "file": "06.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "Second AI Bootcamp Session"
+     "w": 5712,
+     "h": 4284,
+     "event": "IEEE Gateway"
     },
     {
      "dir": "lib/cs/technical",
      "file": "07.jpg",
      "w": 6000,
      "h": 4000,
-     "event": "Third AI Bootcamp Session"
+     "event": "IEEEXtreme 20.0"
     },
     {
      "dir": "lib/cs/technical",
      "file": "08.jpg",
-     "w": 6000,
-     "h": 4000,
-     "event": "AI Bootcamp Cmpetition"
+     "w": 2000,
+     "h": 2000,
+     "event": "Ramadan Session - AI in Healthcare"
     },
     {
      "dir": "lib/cs/technical",
      "file": "09.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "Bit2Bit Competition"
+     "w": 6000,
+     "h": 4000,
+     "event": "Second AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "10.jpg",
-     "w": 1080,
-     "h": 1080,
-     "event": "CS SYP HIZE"
+     "w": 6000,
+     "h": 4000,
+     "event": "Third AI Bootcamp Session"
     },
     {
      "dir": "lib/cs/technical",
      "file": "11.jpg",
-     "w": 1920,
-     "h": 1080,
-     "event": "First AI Bootcamp Session"
+     "w": 2000,
+     "h": 2000,
+     "event": "AI Bootcamp"
     },
     {
      "dir": "lib/cs/technical",
      "file": "12.jpg",
      "w": 6000,
      "h": 4000,
-     "event": "IEEEXtreme 20.0"
+     "event": "AI Bootcamp Cmpetition"
+    }
+   ]
+  },
+  {
+   "title": "Professional",
+   "items": [
+    {
+     "dir": "lib/cs/professional",
+     "file": "01.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "Women in Freelance"
+    }
+   ]
+  },
+  {
+   "title": "STEM",
+   "items": [
+    {
+     "dir": "lib/cs/stem",
+     "file": "01.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "02.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "03.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "04.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "05.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "TechTrek"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "06.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "07.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "08.jpg",
+     "w": 590,
+     "h": 443,
+     "event": "Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "09.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "10.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "TechTrek"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "11.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/cs/stem",
+     "file": "12.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
     }
    ]
   },
@@ -729,9 +830,79 @@ export const LIBRARY = {
     {
      "dir": "lib/cs/non-technical",
      "file": "02.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "03.jpg",
      "w": 2048,
      "h": 1536,
      "event": "CS BOOTH_ Opening Ceremony"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "04.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "05.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "06.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "07.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "08.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "09.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "10.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "11.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/cs/non-technical",
+     "file": "12.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
     }
    ]
   }
@@ -750,79 +921,91 @@ export const LIBRARY = {
     {
      "dir": "lib/embs/technical",
      "file": "02.jpg",
-     "w": 1920,
-     "h": 1080,
-     "event": "EMBS day"
+     "w": 6000,
+     "h": 4000,
+     "event": "AI Bootcamp Cmpetition"
     },
     {
      "dir": "lib/embs/technical",
      "file": "03.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "ieee gateway"
+     "w": 2000,
+     "h": 2000,
+     "event": "EMBS day"
     },
     {
      "dir": "lib/embs/technical",
      "file": "04.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "ramadhan session"
+     "w": 1920,
+     "h": 1080,
+     "event": "First AI Bootcamp Session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "05.jpg",
-     "w": 2048,
-     "h": 2046,
-     "event": "TECH4HEALTH"
+     "w": 5712,
+     "h": 4284,
+     "event": "ieee gateway"
     },
     {
      "dir": "lib/embs/technical",
      "file": "06.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "webinar"
+     "event": "ramadhan session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "07.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "AI Bootcamp"
+     "w": 6000,
+     "h": 4000,
+     "event": "Second AI Bootcamp Session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "08.jpg",
-     "w": 2000,
-     "h": 2000,
-     "event": "EMBS day"
+     "w": 6000,
+     "h": 4000,
+     "event": "TECH4HEALTH"
     },
     {
      "dir": "lib/embs/technical",
      "file": "09.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "ieee gateway"
+     "w": 6000,
+     "h": 4000,
+     "event": "Third AI Bootcamp Session"
     },
     {
      "dir": "lib/embs/technical",
      "file": "10.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "ramadhan session"
+     "event": "webinar"
     },
     {
      "dir": "lib/embs/technical",
      "file": "11.jpg",
-     "w": 5712,
-     "h": 4284,
-     "event": "TECH4HEALTH"
+     "w": 2000,
+     "h": 2000,
+     "event": "AI Bootcamp"
     },
     {
      "dir": "lib/embs/technical",
      "file": "12.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "AI Bootcamp Cmpetition"
+    }
+   ]
+  },
+  {
+   "title": "Professional",
+   "items": [
+    {
+     "dir": "lib/embs/professional",
+     "file": "01.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "webinar"
+     "event": "Women in Freelance"
     }
    ]
   },
@@ -834,28 +1017,28 @@ export const LIBRARY = {
      "file": "01.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+     "event": "AI For The Next Generation school visit"
     },
     {
      "dir": "lib/embs/stem",
      "file": "02.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "TECHTRECK"
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
     },
     {
      "dir": "lib/embs/stem",
      "file": "03.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+     "w": 1920,
+     "h": 1080,
+     "event": "EMBS Day School Visit"
     },
     {
      "dir": "lib/embs/stem",
      "file": "04.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "TECHTRECK"
+     "event": "Hands-On Sensor Discovery school visit"
     },
     {
      "dir": "lib/embs/stem",
@@ -867,30 +1050,51 @@ export const LIBRARY = {
     {
      "dir": "lib/embs/stem",
      "file": "06.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "TECHTRECK"
+     "w": 4032,
+     "h": 3024,
+     "event": "TechTrek"
     },
     {
      "dir": "lib/embs/stem",
      "file": "07.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "TECHTRECK"
+     "event": "AI For The Next Generation school visit"
     },
     {
      "dir": "lib/embs/stem",
      "file": "08.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "TECHTRECK"
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
     },
     {
      "dir": "lib/embs/stem",
      "file": "09.jpg",
+     "w": 1920,
+     "h": 1080,
+     "event": "EMBS Day School Visit"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "10.jpg",
+     "w": 590,
+     "h": 443,
+     "event": "Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "11.jpg",
      "w": 2048,
      "h": 1536,
-     "event": "TECHTRECK"
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/embs/stem",
+     "file": "12.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "TechTrek"
     }
    ]
   },
@@ -922,7 +1126,7 @@ export const LIBRARY = {
      "dir": "lib/embs/humanitarian",
      "file": "04.jpg",
      "w": 1440,
-     "h": 1080,
+     "h": 1920,
      "event": "HIV"
     },
     {
@@ -936,7 +1140,7 @@ export const LIBRARY = {
      "dir": "lib/embs/humanitarian",
      "file": "06.jpg",
      "w": 1440,
-     "h": 1920,
+     "h": 1080,
      "event": "HIV"
     },
     {
@@ -950,7 +1154,7 @@ export const LIBRARY = {
      "dir": "lib/embs/humanitarian",
      "file": "08.jpg",
      "w": 1440,
-     "h": 1080,
+     "h": 1920,
      "event": "HIV"
     },
     {
@@ -963,9 +1167,112 @@ export const LIBRARY = {
     {
      "dir": "lib/embs/humanitarian",
      "file": "10.jpg",
+     "w": 1440,
+     "h": 1920,
+     "event": "HIV"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "11.jpg",
      "w": 1344,
      "h": 1004,
      "event": "Blood Donation Campaign"
+    },
+    {
+     "dir": "lib/embs/humanitarian",
+     "file": "12.jpg",
+     "w": 1440,
+     "h": 1080,
+     "event": "HIV"
+    }
+   ]
+  },
+  {
+   "title": "Non-Technical",
+   "items": [
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "01.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "02.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "03.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "04.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "05.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "06.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "07.jpg",
+     "w": 4752,
+     "h": 3168,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "08.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "09.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "10.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "11.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/embs/non-technical",
+     "file": "12.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
     }
    ]
   }
@@ -1115,16 +1422,16 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/technical",
      "file": "04.jpg",
-     "w": 1354,
-     "h": 1018,
+     "w": 2048,
+     "h": 1536,
      "event": "Data Science Bootcamp"
     },
     {
      "dir": "lib/iespes/technical",
      "file": "05.jpg",
-     "w": 563,
-     "h": 704,
-     "event": "Developing Leadership session with a region 4 member Online Session"
+     "w": 5712,
+     "h": 4284,
+     "event": "IEEE Gateway"
     },
     {
      "dir": "lib/iespes/technical",
@@ -1171,16 +1478,35 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/technical",
      "file": "12.jpg",
+     "w": 704,
+     "h": 704,
+     "event": "Ramadan Session - Cybersecurity Trends in the Age of AI"
+    },
+    {
+     "dir": "lib/iespes/technical",
+     "file": "13.jpg",
      "w": 563,
      "h": 704,
      "event": "Ramadan Session - Exclusive Talk with PES Scholar Ryan Flaskamp"
     },
     {
      "dir": "lib/iespes/technical",
-     "file": "13.jpg",
+     "file": "14.jpg",
      "w": 2000,
      "h": 2000,
      "event": "Ramadan Session - ML for Stability in Industrial Power Networks"
+    }
+   ]
+  },
+  {
+   "title": "Professional",
+   "items": [
+    {
+     "dir": "lib/iespes/professional",
+     "file": "01.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "Women in Freelance"
     }
    ]
   },
@@ -1190,86 +1516,86 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/stem",
      "file": "01.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/iespes/stem",
+     "file": "02.jpg",
      "w": 4032,
      "h": 3024,
      "event": "Education Week School Visit"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "02.jpg",
+     "file": "03.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "Hands-On Sensor Discovery school visit"
+    },
+    {
+     "dir": "lib/iespes/stem",
+     "file": "04.jpg",
      "w": 4000,
      "h": 3000,
      "event": "Industrial Visit IES Day"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "03.jpg",
+     "file": "05.jpg",
      "w": 2048,
      "h": 1534,
      "event": "Industrial Visit SNA"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "04.jpg",
+     "file": "06.jpg",
      "w": 2048,
      "h": 1536,
      "event": "PES Day School Visit"
-    },
-    {
-     "dir": "lib/iespes/stem",
-     "file": "05.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "school visit IES Day"
-    },
-    {
-     "dir": "lib/iespes/stem",
-     "file": "06.jpg",
-     "w": 4032,
-     "h": 3024,
-     "event": "Education Week School Visit"
     },
     {
      "dir": "lib/iespes/stem",
      "file": "07.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "Industrial Visit IES Day"
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
     },
     {
      "dir": "lib/iespes/stem",
      "file": "08.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "PES Day School Visit"
-    },
-    {
-     "dir": "lib/iespes/stem",
-     "file": "09.jpg",
      "w": 4000,
      "h": 3000,
      "event": "school visit IES Day"
     },
     {
      "dir": "lib/iespes/stem",
+     "file": "09.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "TechTrek"
+    },
+    {
+     "dir": "lib/iespes/stem",
      "file": "10.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "AI For The Next Generation school visit"
+    },
+    {
+     "dir": "lib/iespes/stem",
+     "file": "11.jpg",
      "w": 4032,
      "h": 3024,
      "event": "Education Week School Visit"
     },
     {
      "dir": "lib/iespes/stem",
-     "file": "11.jpg",
-     "w": 4000,
-     "h": 3000,
-     "event": "Industrial Visit IES Day"
-    },
-    {
-     "dir": "lib/iespes/stem",
      "file": "12.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "PES Day School Visit"
+     "w": 590,
+     "h": 443,
+     "event": "Hands-On Sensor Discovery school visit"
     }
    ]
   },
@@ -1326,9 +1652,86 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/non-technical",
      "file": "01.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "02.jpg",
      "w": 2048,
      "h": 1536,
      "event": "IEEE ENET_Com SB Opening Ceremony"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "03.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "04.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "05.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "06.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "07.jpg",
+     "w": 4752,
+     "h": 3168,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "08.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "09.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "10.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "11.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
+    },
+    {
+     "dir": "lib/iespes/non-technical",
+     "file": "12.jpg",
+     "w": 6000,
+     "h": 4000,
+     "event": "IEEE DAY 2026"
     }
    ]
   },
@@ -1588,8 +1991,8 @@ export const LIBRARY = {
     {
      "dir": "lib/wie/technical",
      "file": "06.jpg",
-     "w": 590,
-     "h": 590,
+     "w": 2048,
+     "h": 1536,
      "event": "4-Data Science Bootcamp"
     },
     {
@@ -1710,44 +2113,44 @@ export const LIBRARY = {
     {
      "dir": "lib/wie/stem",
      "file": "07.jpg",
+     "w": 4032,
+     "h": 3024,
+     "event": "Education Week School Visit"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "08.jpg",
+     "w": 2048,
+     "h": 1536,
+     "event": "school outreach_Inspiring the Next Generation Through IoT and Smart Home Technologies_"
+    },
+    {
+     "dir": "lib/wie/stem",
+     "file": "09.jpg",
      "w": 2048,
      "h": 1536,
      "event": "10-PES Day School Visit"
     },
     {
      "dir": "lib/wie/stem",
-     "file": "08.jpg",
+     "file": "10.jpg",
      "w": 1920,
      "h": 1080,
      "event": "18-Star Program"
     },
     {
      "dir": "lib/wie/stem",
-     "file": "09.jpg",
+     "file": "11.jpg",
      "w": 4000,
      "h": 3000,
      "event": "22-ies day school visit"
     },
     {
      "dir": "lib/wie/stem",
-     "file": "10.jpg",
+     "file": "12.jpg",
      "w": 4032,
      "h": 3024,
      "event": "6-TechTrek"
-    },
-    {
-     "dir": "lib/wie/stem",
-     "file": "11.jpg",
-     "w": 590,
-     "h": 443,
-     "event": "7-Hands-On Sensor Discovery school visit"
-    },
-    {
-     "dir": "lib/wie/stem",
-     "file": "12.jpg",
-     "w": 2048,
-     "h": 1536,
-     "event": "8-AI For The Next Generation school visit"
     }
    ]
   },
