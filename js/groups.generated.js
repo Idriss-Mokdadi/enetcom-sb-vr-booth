@@ -10,22 +10,22 @@ export const GROUPS = [
   "file": "assets/photos/group/02.jpg",
   "title": "TSYP 12.0 Team",
   "year": 2024,
-  "w": 1280,
-  "h": 960
+  "w": 1440,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/03.jpg",
   "title": "TSYP 12.0",
   "year": 2024,
-  "w": 1280,
-  "h": 720
+  "w": 1920,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/04.jpg",
   "title": "IES SYP",
   "year": 2025,
-  "w": 1280,
-  "h": 339
+  "w": 3840,
+  "h": 1018
  },
  {
   "file": "assets/photos/group/05.jpg",
@@ -45,36 +45,36 @@ export const GROUPS = [
   "file": "assets/photos/group/07.jpg",
   "title": "IES Day Industrial Visit",
   "year": 2026,
-  "w": 1280,
-  "h": 959
+  "w": 1442,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/08.jpg",
   "title": "ElectroSpark",
   "year": 2025,
-  "w": 1280,
-  "h": 853
+  "w": 1620,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/09.jpg",
   "title": "TSYP 13.0",
   "year": 2025,
-  "w": 1280,
-  "h": 720
+  "w": 1438,
+  "h": 809
  },
  {
   "file": "assets/photos/group/10.jpg",
   "title": "Data Science Bootcamp",
   "year": 2026,
-  "w": 1280,
-  "h": 961
+  "w": 1354,
+  "h": 1017
  },
  {
   "file": "assets/photos/group/11.jpg",
   "title": "PES Day",
   "year": 2025,
-  "w": 1280,
-  "h": 960
+  "w": 1440,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/12.jpg",
@@ -87,35 +87,35 @@ export const GROUPS = [
   "file": "assets/photos/group/13.jpg",
   "title": "Integration Days",
   "year": 2026,
-  "w": 1280,
-  "h": 960
+  "w": 1440,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/14.jpg",
   "title": "Opening Ceremony 2026",
   "year": 2026,
-  "w": 1280,
-  "h": 763
+  "w": 1800,
+  "h": 1073
  },
  {
   "file": "assets/photos/group/15.jpg",
   "title": "IEEE Day",
   "year": 2026,
-  "w": 1280,
-  "h": 853
+  "w": 1620,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/16.jpg",
   "title": "CSTAM 3.0",
   "year": 2026,
-  "w": 1280,
-  "h": 853
+  "w": 1620,
+  "h": 1080
  },
  {
   "file": "assets/photos/group/17.jpg",
   "title": "13 Years of Legacy",
   "year": 2026,
-  "w": 1280,
-  "h": 960
+  "w": 1440,
+  "h": 1080
  }
 ];
