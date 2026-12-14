@@ -47,7 +47,7 @@ export const SLOGANS = {
   ias: 'Beyond Industry. Beyond Limits.',
   iespes: 'Where Vision Meets Execution.',
   ras: 'Build what moves tomorrow.',
-  wie: '',
+  wie: 'Empowering Women, Engineering Tomorrow.',
 };
 
 export const SBCS = [
