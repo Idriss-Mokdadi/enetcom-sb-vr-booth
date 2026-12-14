@@ -266,7 +266,9 @@ function applyIntro(t) {
 
 }
 
+let riftMusic = false;
 function startIntro() {
+  riftMusic = false;
   if (photos) photos.abort();
   emblemFade = 1;
   logo.root.visible = true;
@@ -640,6 +642,10 @@ renderer.setAnimationLoop(() => {
     } else {
       photos.preSpin(variant.id === 'ampy' && (photos.active || (introT >= PHOTO_SPIN && introT < PHOTO_HOLD + 0.01)));
       extras.pano.sphere.rotation.y = extras.pano.sphere.userData.rot0 - photos.spin;
+      if (!riftMusic && !frozen && introT >= STORY.enter[0]) {
+        riftMusic = true;
+        ambient('a3_ambient_portal', { fade: 3 });
+      }
       if (frozen) {
       } else if (photos.active) {
         if (photos.update(dt)) {

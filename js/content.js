@@ -40,6 +40,16 @@ export const SB = {
   board: BOARD('#ff6a00'),
 };
 
+export const SLOGANS = {
+  cass: '',
+  cs: 'we are just getting started.',
+  embs: 'Engineering Today, Healing Tomorrow.',
+  ias: 'Beyond Industry. Beyond Limits.',
+  iespes: 'Where Vision Meets Execution.',
+  ras: 'Build what moves tomorrow.',
+  wie: '',
+};
+
 export const SBCS = [
   { id: 'cass', theme: ['#7cc20a', '#026e34'], unit: 'SBC', short: 'CASS', full: 'Circuits and Systems', logo: 'assets/logo/circular/CASS.jpg', color: 0x3b82f6, planet: { ring: { a: 1.3, b: 1.7, tilt: 0.45 }, moons: [{ d: 1.95, s: 0.2, v: 0.6, tilt: 0.3 }] }, cats: [['open'], ['ieeeday'], ['camp']] },
   { id: 'cs', theme: ['#fbd839', '#f8561e'], unit: 'SBC', short: 'CS', full: 'Computer Society', logo: 'assets/logo/circular/CS.jpg', color: 0x22c1c3, planet: { ring: { a: 1.3, b: 1.75, tilt: 0.5 }, moons: [{ d: 2.0, s: 0.17, v: -0.55, tilt: -0.35 }] }, cats: [['syphize'], ['cstam'], ['xtreme']] },
@@ -51,7 +61,7 @@ export const SBCS = [
 ].map((c) => {
   const hex = '#' + c.color.toString(16).padStart(6, '0');
   return {
-    id: c.id, short: c.short, kicker: 'IEEE', title: `${c.short} ${c.unit}`, text: `${c.full}. Our chapter's work, projects and team.`,
+    id: c.id, short: c.short, kicker: 'IEEE', title: `${c.short} ${c.unit}`, text: SLOGANS[c.id] || `${c.full}. Our chapter's work, projects and team.`,
     logo: c.logo, color: c.color, hex, theme: c.theme, planet: c.planet,
     ampy: { mood: 'cheer', line: `${c.short} chapter!` },
     categories: LIB(c.id, c.cats), board: BOARD(hex),

@@ -491,6 +491,158 @@ export const LIBRARY = {
      "event": "General Assembly"
     }
    ]
+  },
+  {
+   "title": "Awards & Recognitions",
+   "items": [
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "01.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "1st Place at IEEE IAS-IPCSD 2026"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "02.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "2026 IEEE CASS Regional SBC of the year Award Region 8"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "03.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "2nd place at the IAS Technical Challenge during TSYP 13"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "04.jpg",
+     "w": 590,
+     "h": 590,
+     "event": "2nd Place IEEE IES Tunisian SBC of The Year Award TSYP13"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "05.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "2nd place in the IEEE Day Video Contest"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "06.jpg",
+     "w": 590,
+     "h": 590,
+     "event": "3rd Place IEEE PES Tunisian SBC of The Year Award TSYP 13"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "07.jpg",
+     "w": 1600,
+     "h": 1147,
+     "event": "award-best-cs-sbc-2025"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "08.jpg",
+     "w": 1080,
+     "h": 1080,
+     "event": "award-chapter-of-the-month"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "09.jpg",
+     "w": 1600,
+     "h": 900,
+     "event": "award-cstam2-nontech-winners"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "10.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "Best IES Day 2025 Video Contest"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "11.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE CS Global Africa Membership Drive Award First Place"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "12.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE HPSBC 2024 Award Winners"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "13.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE HPSBC 2025 Award Winners"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "14.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE IAS CMD Outstanding SBC 2025"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "15.jpg",
+     "w": 2048,
+     "h": 2048,
+     "event": "IEEE Region 8 Student Branch of The Year 2023 Award"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "16.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE Regional Exemplary Student Branch Award 2024"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "17.jpg",
+     "w": 1440,
+     "h": 1440,
+     "event": "IEEE Regional Exemplary Student Branch Award 2025"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "18.jpg",
+     "w": 2048,
+     "h": 2048,
+     "event": "IES Hubs and Nodes Local Winners"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "19.jpg",
+     "w": 2048,
+     "h": 1365,
+     "event": "PESTGM 7.0 Best Media Event Award"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "20.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "RAS Day Award 2026"
+    },
+    {
+     "dir": "lib/sb/awards-recognitions",
+     "file": "21.jpg",
+     "w": 526,
+     "h": 526,
+     "event": "Student Chapter Creative Star 2025"
+    }
+   ]
   }
  ],
  "cass": [
@@ -706,7 +858,21 @@ export const LIBRARY = {
      "file": "01.jpg",
      "w": 2000,
      "h": 2000,
-     "event": "student branch Chapter of the Year for Region 8"
+     "event": "2026 IEEE CASS Regional SBC of the year Award Region 8"
+    },
+    {
+     "dir": "lib/cass/awards-recognitions",
+     "file": "02.jpg",
+     "w": 960,
+     "h": 1280,
+     "event": "3rd Place TSYP 13.0"
+    },
+    {
+     "dir": "lib/cass/awards-recognitions",
+     "file": "03.jpg",
+     "w": 1600,
+     "h": 1600,
+     "event": "Student Branch Chapter of the year Award Region 8 2024"
     }
    ]
   }
@@ -1006,11 +1172,51 @@ export const LIBRARY = {
    ]
   },
   {
+   "title": "Projects",
+   "items": [
+    {
+     "dir": "lib/cs/projects",
+     "file": "01.jpg",
+     "w": 745,
+     "h": 1051,
+     "event": ""
+    },
+    {
+     "dir": "lib/cs/projects",
+     "file": "02.jpg",
+     "w": 1600,
+     "h": 1200,
+     "event": ""
+    }
+   ]
+  },
+  {
    "title": "Awards & Recognitions",
    "items": [
     {
      "dir": "lib/cs/awards-recognitions",
      "file": "01.jpg",
+     "w": 1600,
+     "h": 1147,
+     "event": "award-best-cs-sbc-2025"
+    },
+    {
+     "dir": "lib/cs/awards-recognitions",
+     "file": "02.jpg",
+     "w": 1080,
+     "h": 1080,
+     "event": "award-chapter-of-the-month"
+    },
+    {
+     "dir": "lib/cs/awards-recognitions",
+     "file": "03.jpg",
+     "w": 1600,
+     "h": 900,
+     "event": "award-cstam2-nontech-winners"
+    },
+    {
+     "dir": "lib/cs/awards-recognitions",
+     "file": "04.jpg",
      "w": 2000,
      "h": 2000,
      "event": "IEEE CS Global Africa Membership Drive Award First Place"
@@ -1311,6 +1517,18 @@ export const LIBRARY = {
      "event": "Women in Freelance"
     }
    ]
+  },
+  {
+   "title": "Awards & Recognitions",
+   "items": [
+    {
+     "dir": "lib/embs/awards-recognitions",
+     "file": "01.jpg",
+     "w": 1440,
+     "h": 1438,
+     "event": "2024 Best EMBS Region 8 Chapter and Student Chapter Award"
+    }
+   ]
   }
  ],
  "ias": [
@@ -1512,6 +1730,25 @@ export const LIBRARY = {
    ]
   },
   {
+   "title": "Projects",
+   "items": [
+    {
+     "dir": "lib/ias/projects",
+     "file": "01.jpg",
+     "w": 436,
+     "h": 271,
+     "event": ""
+    },
+    {
+     "dir": "lib/ias/projects",
+     "file": "02.jpg",
+     "w": 437,
+     "h": 234,
+     "event": ""
+    }
+   ]
+  },
+  {
    "title": "Awards & Recognitions",
    "items": [
     {
@@ -1524,9 +1761,44 @@ export const LIBRARY = {
     {
      "dir": "lib/ias/awards-recognitions",
      "file": "02.jpg",
+     "w": 2048,
+     "h": 2047,
+     "event": "2023 IEEE IAS CMD Chapter With Best Website Award"
+    },
+    {
+     "dir": "lib/ias/awards-recognitions",
+     "file": "03.jpg",
+     "w": 2048,
+     "h": 2047,
+     "event": "2023 IEEE IAS CMD Outstanding Large IAS Chapter"
+    },
+    {
+     "dir": "lib/ias/awards-recognitions",
+     "file": "04.jpg",
      "w": 2000,
      "h": 2000,
      "event": "2nd place at the IAS Technical Challenge during TSYP 13"
+    },
+    {
+     "dir": "lib/ias/awards-recognitions",
+     "file": "05.jpg",
+     "w": 1536,
+     "h": 1536,
+     "event": "IEEE IAS CMD Outstanding Chapter Advisor Award 2024"
+    },
+    {
+     "dir": "lib/ias/awards-recognitions",
+     "file": "06.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE IAS CMD Outstanding SBC 2025"
+    },
+    {
+     "dir": "lib/ias/awards-recognitions",
+     "file": "07.jpg",
+     "w": 2048,
+     "h": 2047,
+     "event": "IEEE IAS CMD Outstanding SBC Award 2024"
     }
    ]
   }
@@ -1817,76 +2089,41 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/projects",
      "file": "02.jpg",
-     "w": 1254,
-     "h": 1254,
-     "event": "ENERGY Balance TN"
-    },
-    {
-     "dir": "lib/iespes/projects",
-     "file": "03.jpg",
      "w": 1611,
      "h": 2395,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
      "dir": "lib/iespes/projects",
-     "file": "04.jpg",
-     "w": 1118,
-     "h": 1010,
-     "event": "ENERGY Balance TN"
-    },
-    {
-     "dir": "lib/iespes/projects",
-     "file": "05.jpg",
+     "file": "03.jpg",
      "w": 780,
      "h": 2822,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
      "dir": "lib/iespes/projects",
-     "file": "06.jpg",
-     "w": 1595,
-     "h": 1010,
-     "event": "ENERGY Balance TN"
-    },
-    {
-     "dir": "lib/iespes/projects",
-     "file": "07.jpg",
+     "file": "04.jpg",
      "w": 1811,
      "h": 2701,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
      "dir": "lib/iespes/projects",
-     "file": "08.jpg",
-     "w": 1917,
-     "h": 1197,
-     "event": "ENERGY Balance TN"
-    },
-    {
-     "dir": "lib/iespes/projects",
-     "file": "09.jpg",
+     "file": "05.jpg",
      "w": 1920,
      "h": 640,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
      "dir": "lib/iespes/projects",
-     "file": "10.jpg",
-     "w": 1917,
-     "h": 1197,
-     "event": "ENERGY Balance TN"
-    },
-    {
-     "dir": "lib/iespes/projects",
-     "file": "11.jpg",
+     "file": "06.jpg",
      "w": 1811,
      "h": 2701,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
     },
     {
      "dir": "lib/iespes/projects",
-     "file": "12.jpg",
+     "file": "07.jpg",
      "w": 1611,
      "h": 2395,
      "event": "Aero-Sanitize AI (IES Hubs and Nodes)"
@@ -1899,37 +2136,72 @@ export const LIBRARY = {
     {
      "dir": "lib/iespes/awards-recognitions",
      "file": "01.jpg",
+     "w": 590,
+     "h": 590,
+     "event": "2nd Place IEEE IES Tunisian SBC of The Year Award TSYP13"
+    },
+    {
+     "dir": "lib/iespes/awards-recognitions",
+     "file": "02.jpg",
+     "w": 590,
+     "h": 590,
+     "event": "3rd Place IEEE PES Tunisian SBC of The Year Award TSYP 13"
+    },
+    {
+     "dir": "lib/iespes/awards-recognitions",
+     "file": "03.jpg",
+     "w": 960,
+     "h": 960,
+     "event": "Best 2024 PES Day Ambassador Award"
+    },
+    {
+     "dir": "lib/iespes/awards-recognitions",
+     "file": "04.jpg",
      "w": 2000,
      "h": 2000,
      "event": "Best IES Day 2025 Video Contest"
     },
     {
      "dir": "lib/iespes/awards-recognitions",
-     "file": "02.jpg",
+     "file": "05.jpg",
+     "w": 2000,
+     "h": 2000,
+     "event": "IEEE HPSBC 2024 Award Winners"
+    },
+    {
+     "dir": "lib/iespes/awards-recognitions",
+     "file": "06.jpg",
      "w": 2000,
      "h": 2000,
      "event": "IEEE HPSBC 2025 Award Winners"
     },
     {
      "dir": "lib/iespes/awards-recognitions",
-     "file": "03.jpg",
+     "file": "07.jpg",
      "w": 1280,
      "h": 960,
      "event": "IES Hubs and Nodes Local Competition First Place"
     },
     {
      "dir": "lib/iespes/awards-recognitions",
-     "file": "04.jpg",
+     "file": "08.jpg",
      "w": 2048,
      "h": 2048,
      "event": "IES Hubs and Nodes Local Winners"
     },
     {
      "dir": "lib/iespes/awards-recognitions",
-     "file": "05.jpg",
+     "file": "09.jpg",
      "w": 2048,
      "h": 1365,
      "event": "PESTGM 7.0 Best Media Event Award"
+    },
+    {
+     "dir": "lib/iespes/awards-recognitions",
+     "file": "10.jpg",
+     "w": 526,
+     "h": 526,
+     "event": "Student Chapter Creative Star 2025"
     }
    ]
   }
@@ -2131,6 +2403,13 @@ export const LIBRARY = {
     {
      "dir": "lib/ras/awards-recognitions",
      "file": "01.jpg",
+     "w": 1200,
+     "h": 1200,
+     "event": "R8 STEM Program 2nd Place 2024"
+    },
+    {
+     "dir": "lib/ras/awards-recognitions",
+     "file": "02.jpg",
      "w": 2000,
      "h": 2000,
      "event": "RAS Day Award 2026"
@@ -2511,6 +2790,32 @@ export const LIBRARY = {
      "w": 1920,
      "h": 1080,
      "event": "WIE ACT5.0 Booth"
+    }
+   ]
+  },
+  {
+   "title": "Awards & Recognitions",
+   "items": [
+    {
+     "dir": "lib/wie/awards-recognitions",
+     "file": "01.jpg",
+     "w": 2048,
+     "h": 2047,
+     "event": "2024 Tunisia WIE Student AG Award"
+    },
+    {
+     "dir": "lib/wie/awards-recognitions",
+     "file": "02.jpg",
+     "w": 2048,
+     "h": 2047,
+     "event": "IEEE WIE SBAG of the Year Award 2023"
+    },
+    {
+     "dir": "lib/wie/awards-recognitions",
+     "file": "03.jpg",
+     "w": 1080,
+     "h": 1080,
+     "event": "WIE of The Month 2025"
     }
    ]
   }
